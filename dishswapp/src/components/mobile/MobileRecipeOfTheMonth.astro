@@ -46,7 +46,7 @@ const monthName = new Date(new Date().getFullYear(), currentMonth - 1, 1)
           {recipe.servings !== undefined && <span class="mobile-rotm-servings">{recipe.servings} SERVINGS</span>}
         </div>
       )}
-      <a href={`/recipes/${recipe.slug}/`} class="mobile-rotm-link">Read & cook <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <a href={`/mobile/recipes/${recipe.slug}/`} class="mobile-rotm-link">Read &amp; cook <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
       <button class="mobile-rotm-heart-btn" aria-label="Save recipe">
         <i class="bi bi-heart" aria-hidden="true"></i>
       </button>

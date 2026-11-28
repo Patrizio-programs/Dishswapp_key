@@ -1,0 +1,86 @@
+---
+// MobileHero.astro
+// Compact hero for the mobile home page. This is the design that was already
+// established on /mobile/ — "What sounds good?" heading, tagline and a search
+// box — extracted into a reusable component so the page markup stays lean.
+// The search submits straight into the mobile recipe list (?q=…).
+interface Props {
+  title?: string;
+  tagline?: string;
+  searchPlaceholder?: string;
+  searchAction?: string;
+}
+
+const {
+  title = 'What sounds good?',
+  tagline = 'Collect, collaborate, cook.',
+  searchPlaceholder = 'Search recipes or ingredients',
+  searchAction = '/mobile/recipes/',
+} = Astro.props;
+---
+
+<section class="mobile-hero" aria-label="Recipe search">
+  <h1 class="mobile-hero__title">{title}</h1>
+  <p class="mobile-hero__tagline">{tagline}</p>
+  <form class="mobile-hero__search" method="get" action={searchAction} role="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      name="q"
+      maxlength="100"
+      placeholder={searchPlaceholder}
+      aria-label={searchPlaceholder}
+    />
+  </form>
+</section>
+
+<style>
+  .mobile-hero {
+    padding: 12px 16px 4px;
+  }
+
+  .mobile-hero__title {
+    font-family: var(--ds-heading-font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ds-dark);
+    margin: 0 0 4px;
+  }
+
+  .mobile-hero__tagline {
+    margin: 0 0 14px;
+    color: var(--ds-muted);
+    font-size: 0.9rem;
+  }
+
+  .mobile-hero__search {
+    position: relative;
+  }
+
+  .mobile-hero__search i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ds-muted);
+    pointer-events: none;
+  }
+
+  .mobile-hero__search input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px 10px 40px;
+    border: 1px solid var(--ds-border);
+    border-radius: 999px;
+    background: var(--ds-white);
+    color: var(--ds-dark);
+    font: inherit;
+    font-size: 0.95rem;
+  }
+
+  .mobile-hero__search input:focus {
+    outline: 2px solid var(--ds-teal);
+    outline-offset: 2px;
+  }
+</style>

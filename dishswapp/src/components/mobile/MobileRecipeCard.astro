@@ -1,0 +1,139 @@
+---
+import type { Recipe } from '../../lib/supabase';
+
+// MobileRecipeCard.astro
+// Compact horizontal recipe row for mobile list views. Same design as the
+// desktop RecipeCard's compact variant (74px thumbnail, one-line title,
+// cuisine + total time meta), extracted into its own component so mobile
+// pages never import desktop components.
+
+interface Props {
+  recipe: Recipe;
+  /** Link target — mobile pages pass /mobile/recipes/<slug>/ */
+  href: string;
+}
+
+const { recipe, href } = Astro.props;
+
+const { title, image_url, tags = [], prep_time, cook_time } = recipe;
+
+const totalTime = (prep_time ?? 0) + (cook_time ?? 0);
+const cuisine = tags[0];
+---
+
+<a href={href} class="mobile-recipe-card">
+  <div class="mobile-recipe-card__thumb">
+    {image_url ? (
+      <img src={image_url} alt={title} loading="lazy" />
+    ) : (
+      <span>DishSwapp</span>
+    )}
+  </div>
+
+  <div class="mobile-recipe-card__body">
+    <div class="mobile-recipe-card__meta">
+      {cuisine && <span class="mobile-recipe-card__cuisine">{cuisine}</span>}
+      {totalTime > 0 && (
+        <span class="mobile-recipe-card__time">
+          <i class="bi bi-clock" aria-hidden="true"></i>
+          {totalTime} min
+        </span>
+      )}
+    </div>
+
+    <h3 class="mobile-recipe-card__title">{title}</h3>
+  </div>
+</a>
+
+<style>
+  .mobile-recipe-card {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    height: 78px;
+    overflow: hidden;
+    background: var(--ds-white);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+    color: var(--ds-dark);
+    text-decoration: none;
+    box-shadow: var(--ds-shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .mobile-recipe-card:active {
+    transform: scale(0.99);
+  }
+
+  .mobile-recipe-card__thumb {
+    width: 74px;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ds-pink);
+  }
+
+  .mobile-recipe-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mobile-recipe-card__thumb span {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--ds-teal), var(--ds-teal-light));
+    color: var(--ds-white);
+    font-family: var(--ds-heading-font);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .mobile-recipe-card__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+
+  .mobile-recipe-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 3px;
+    min-width: 0;
+  }
+
+  .mobile-recipe-card__cuisine {
+    color: var(--ds-teal);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-recipe-card__time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ds-muted);
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .mobile-recipe-card__title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--ds-heading-font);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.2;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+</style>
