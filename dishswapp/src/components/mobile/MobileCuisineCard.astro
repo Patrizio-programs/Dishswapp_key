@@ -1,6 +1,8 @@
 ---
 // MobileCuisineCard.astro
-// Mobile-specific cuisine card component - horizontal scrolling pill layout
+// Mobile-specific cuisine card component - horizontal scrolling pill layout.
+// Pills now link inside the mobile tree: "All" opens the mobile recipe list,
+// each cuisine filters it via ?cuisine=… (same filter the list page supports).
 
 const cards = [
   {
@@ -29,12 +31,12 @@ const cards = [
 
 <section class="mobile-cuisine-card-section">
   <div class="mobile-cuisine-scroll">
-    <a href="/recipes/" class="mobile-cuisine-pill cuisine-all">
+    <a href="/mobile/recipes/" class="mobile-cuisine-pill cuisine-all">
       All
     </a>
     {cards.map((card) => (
       <a
-        href={`/cuisine/${card.slug}/`}
+        href={`/mobile/recipes/?cuisine=${encodeURIComponent(card.cuisine)}`}
         class="mobile-cuisine-pill"
         style={`--pill-color: ${card.color}`}
       >

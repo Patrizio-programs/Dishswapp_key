@@ -1,24 +1,29 @@
 ---
-import Layout from '../../../layouts/Layout.astro';
-import Navbar from '../../../components/Navbar.astro';
-import Footer from '../../../components/Footer.astro';
-import { supabase } from '../../../lib/supabase';
-import type { Recipe } from '../../../lib/supabase';
+import MobileLayout from '../../../layouts/MobileLayout.astro';
+import MobileRecipeCard from '../../../components/mobile/MobileRecipeCard.astro';
+import { supabase, type Recipe } from '../../../lib/supabase';
 
-const pageSize = 9;
+// Mobile version of the recipe list. Same Supabase query logic as the
+// desktop page (search / cuisine / difficulty filters + pagination), but a
+// mobile-only layout: cuisine chips, compact filters and a single-column
+// list of MobileRecipeCards. All links stay inside the /mobile tree.
+
+const pageSize = 12;
 const searchTerm = (Astro.url.searchParams.get('q') ?? '').slice(0, 100).trim();
 const selectedCuisine = Astro.url.searchParams.get('cuisine') ?? '';
 const requestedDifficulty = Astro.url.searchParams.get('difficulty') ?? '';
 const selectedDifficulty = (['easy', 'intermediate', 'hard'] as const).find((value) => value === requestedDifficulty) ?? '';
 const requestedPage = Math.max(1, Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
+const safeSearch = searchTerm.replace(/[^a-z0-9 -]/gi, ' ').replace(/\s+/g, ' ').trim();
 
 let query = supabase.from('recipes').select('*', { count: 'exact' })
   .eq('status', 'live').order('title', { ascending: true });
-if (searchTerm) query = query.or(`title.ilike.%${searchTerm}%,description.ilike.%${searchTerm}%`);
+if (safeSearch) query = query.or(`title.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%`);
 if (selectedCuisine) query = query.contains('tags', [selectedCuisine]);
 if (selectedDifficulty) query = query.eq('difficulty', selectedDifficulty);
 
 const { data, error, count } = await query.range((requestedPage - 1) * pageSize, requestedPage * pageSize - 1);
+if (error) console.error('Failed to fetch recipes:', error);
 
 const recipes: Recipe[] = data ?? [];
 const totalRecipes = count ?? 0;
@@ -29,4 +34,333 @@ if (requestedPage > totalPages) {
   redirectUrl.searchParams.set('page', String(totalPages));
   return Astro.redirect(`${redirectUrl.pathname}${redirectUrl.search}`);
 }
+
+// Fetch only lightweight tag metadata for the cuisine chips/select.
+const { data: tagRows, error: tagError } = await supabase.from('recipes').select('tags').eq('status', 'live');
+if (tagError) console.error('Failed to fetch recipe tags:', tagError);
+const allTags = [...new Set((tagRows ?? []).flatMap((row) => row.tags ?? []))].sort((a, b) => a.localeCompare(b));
+if (selectedCuisine && !allTags.includes(selectedCuisine)) allTags.unshift(selectedCuisine);
+
+const makePageHref = (page: number) => {
+  const url = new URL(Astro.url);
+  url.searchParams.set('page', String(page));
+  return `${url.pathname}${url.search}`;
+};
 ---
+
+<MobileLayout
+  title="Explore Recipes | DishSwapp"
+  description="Browse community-shared recipes across cuisines and kitchens on DishSwapp. Discover, cook and share recipes from around the world."
+>
+  <div class="app-flow-bar-placeholder"></div>
+
+  <main class="mobile-recipes">
+    <header class="mobile-recipes__header">
+      <h1>Explore Recipes</h1>
+      <p aria-live="polite">
+        {totalRecipes} {totalRecipes === 1 ? 'recipe' : 'recipes'} found
+      </p>
+    </header>
+
+    <nav class="mobile-recipes__chips" aria-label="Recipe categories">
+      <a
+        href="/mobile/recipes/"
+        class:list={['mobile-chip', !selectedCuisine && 'is-active']}
+      >
+        All
+      </a>
+      {allTags.map((tag) => (
+        <a
+          href={`/mobile/recipes/?cuisine=${encodeURIComponent(tag)}`}
+          class:list={['mobile-chip', selectedCuisine === tag && 'is-active']}
+        >
+          {tag}
+        </a>
+      ))}
+    </nav>
+
+    <form class="mobile-recipes__filters" method="get" action="/mobile/recipes/">
+      <input type="hidden" name="page" value="1" />
+
+      <div class="filter-search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          name="q"
+          placeholder="Search by name or description"
+          value={searchTerm}
+          maxlength="100"
+          aria-label="Search recipes"
+        />
+      </div>
+
+      <div class="filter-row">
+        <select name="cuisine" aria-label="Filter by cuisine">
+          <option value="" selected={!selectedCuisine}>All cuisines</option>
+          {allTags.map((tag) => (
+            <option value={tag} selected={selectedCuisine === tag}>{tag}</option>
+          ))}
+        </select>
+        <select name="difficulty" aria-label="Filter by difficulty">
+          <option value="" selected={!selectedDifficulty}>Any difficulty</option>
+          <option value="easy" selected={selectedDifficulty === 'easy'}>Easy</option>
+          <option value="intermediate" selected={selectedDifficulty === 'intermediate'}>Intermediate</option>
+          <option value="hard" selected={selectedDifficulty === 'hard'}>Hard</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit">Apply filters</button>
+        <a href="/mobile/recipes/">Clear</a>
+      </div>
+    </form>
+
+    {error ? (
+      <div class="mobile-recipes__empty">
+        <h2>Recipes are temporarily unavailable</h2>
+        <p>Please try again in a moment.</p>
+      </div>
+    ) : recipes.length ? (
+      <div class="mobile-recipes__list">
+        {recipes.map((recipe) => (
+          <MobileRecipeCard
+            recipe={recipe}
+            href={`/mobile/recipes/${recipe.slug}/`}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="mobile-recipes__empty">
+        <h2>
+          {searchTerm || selectedCuisine || selectedDifficulty
+            ? 'No matching recipes'
+            : 'No recipes yet'}
+        </h2>
+        <p>
+          {searchTerm || selectedCuisine || selectedDifficulty
+            ? 'Try different search terms or clear your filters.'
+            : 'Check back soon for new recipes!'}
+        </p>
+      </div>
+    )}
+
+    {totalPages > 1 && (
+      <nav class="mobile-recipes__pagination" aria-label="Recipe pages">
+        {currentPage > 1 ? (
+          <a href={makePageHref(currentPage - 1)}>
+            <i class="bi bi-chevron-left"></i> Previous
+          </a>
+        ) : (
+          <span class="is-disabled">
+            <i class="bi bi-chevron-left"></i> Previous
+          </span>
+        )}
+        <span>Page {currentPage} of {totalPages}</span>
+        {currentPage < totalPages ? (
+          <a href={makePageHref(currentPage + 1)}>
+            Next <i class="bi bi-chevron-right"></i>
+          </a>
+        ) : (
+          <span class="is-disabled">
+            Next <i class="bi bi-chevron-right"></i>
+          </span>
+        )}
+      </nav>
+    )}
+  </main>
+</MobileLayout>
+
+<style>
+  .mobile-recipes {
+    padding: 14px 16px 40px;
+  }
+
+  .mobile-recipes__header h1 {
+    font-family: var(--ds-heading-font);
+    font-size: 1.8rem;
+    margin: 0 0 2px;
+  }
+
+  .mobile-recipes__header p {
+    color: var(--ds-muted);
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+  }
+
+  /* Cuisine chips — horizontal scroll */
+  .mobile-recipes__chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin: 0 -2px 14px;
+    padding: 2px 2px 5px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-recipes__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-chip {
+    flex: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--ds-white);
+    color: var(--ds-teal);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .mobile-chip.is-active {
+    background: var(--ds-pink-soft);
+    color: #8c4939;
+  }
+
+  /* Filters */
+  .mobile-recipes__filters {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    background: var(--ds-white);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .filter-search {
+    position: relative;
+  }
+
+  .filter-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ds-muted);
+    pointer-events: none;
+  }
+
+  .mobile-recipes__filters input,
+  .mobile-recipes__filters select {
+    width: 100%;
+    min-height: 40px;
+    padding: 7px 12px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-cream);
+    color: var(--ds-dark);
+    font: inherit;
+    font-size: 0.85rem;
+  }
+
+  .mobile-recipes__filters input {
+    padding-left: 34px;
+  }
+
+  .mobile-recipes__filters input:focus,
+  .mobile-recipes__filters select:focus {
+    outline: 2px solid var(--ds-teal);
+    outline-offset: 2px;
+  }
+
+  .filter-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .filter-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .filter-actions button,
+  .filter-actions a {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    border: 1px solid var(--ds-teal);
+    border-radius: var(--ds-radius-sm);
+    background: transparent;
+    color: var(--ds-teal);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .filter-actions button:active {
+    background: var(--ds-teal);
+    color: var(--ds-white);
+  }
+
+  /* Recipe list */
+  .mobile-recipes__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mobile-recipes__empty {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--ds-white);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .mobile-recipes__empty h2 {
+    font-size: 1.3rem;
+  }
+
+  .mobile-recipes__empty p {
+    color: var(--ds-muted);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  /* Pagination */
+  .mobile-recipes__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    font-size: 0.85rem;
+  }
+
+  .mobile-recipes__pagination a,
+  .mobile-recipes__pagination .is-disabled {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid var(--ds-teal);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-white);
+    color: var(--ds-teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-recipes__pagination a:active {
+    background: var(--ds-teal);
+    color: var(--ds-white);
+  }
+
+  .mobile-recipes__pagination .is-disabled {
+    opacity: 0.45;
+  }
+
+  .mobile-recipes__pagination > span:not(.is-disabled) {
+    color: var(--ds-muted);
+  }
+</style>
