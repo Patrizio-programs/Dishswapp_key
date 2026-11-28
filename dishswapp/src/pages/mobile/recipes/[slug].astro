@@ -211,7 +211,7 @@ const recipeJsonLd = recipe
           <i class:list={['bi', isSaved ? 'bi-bookmark-check-fill' : 'bi-bookmark-plus']} aria-hidden="true"></i>
           {isSaved ? 'Saved to your recipes' : 'Save recipe'}
         </button>
-        </form> : <a class="save-recipe-button" href="/login"><i class="bi bi-bookmark-plus" aria-hidden="true"></i> Sign in to save</a>}
+        </form> : <a class="save-recipe-button" href="/mobile/login"><i class="bi bi-bookmark-plus" aria-hidden="true"></i> Sign in to save</a>}
         {savedNotice === '1' && <p class="saved-feedback" role="status">Recipe added to your saved list.</p>}
         {savedNotice === '0' && <p class="saved-feedback" role="status">Recipe removed from your saved list.</p>}
 

@@ -9,7 +9,7 @@ const rawPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const onMobilePage = rawPath === '/mobile' || rawPath.startsWith('/mobile/');
 const path = onMobilePage ? (rawPath.replace(/^\/mobile(?=\/|$)/, '') || '/') : rawPath;
 
-const mobileRoutes = new Set(['/', '/about', '/recipes', '/submit-recipe']);
+const mobileRoutes = new Set(['/', '/about', '/recipes', '/login', '/submit-recipe', '/cookbook', '/dashboard', '/donate']);
 const link = (href: string) =>
   onMobilePage && mobileRoutes.has(href.replace(/\/+$/, '') || '/')
     ? (href === '/' ? '/mobile/' : `/mobile${href}`)
@@ -18,13 +18,13 @@ const link = (href: string) =>
 const current = (href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`)) ? 'page' : undefined;
 const searchIsCurrent = path === '/recipes' || path.startsWith('/recipes/');
 
-// Route classification: top-level routes don't start with /recipes, /submit-recipe, /edit, /login
-const isTopLevel = !path.startsWith('/recipes') && !path.startsWith('/submit-recipe') && !path.startsWith('/edit') && !path.startsWith('/login') && path !== '/';
+// Route classification: top-level routes don't start with /recipes, /submit-recipe, /edit, /dashboard/edit, /login
+const isTopLevel = !path.startsWith('/recipes') && !path.startsWith('/submit-recipe') && !path.startsWith('/edit') && !path.startsWith('/dashboard/edit') && !path.startsWith('/login') && path !== '/';
 
 // isLogin must be declared before showMobileTabBar to avoid temporal dead zone
 const isLogin = path === '/login' || path.startsWith('/login/');
 const showMobileTabBar = !isLogin;
-const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') || path.startsWith('/edit') || path.startsWith('/login');
+const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') || path.startsWith('/edit') || path.startsWith('/dashboard/edit') || path.startsWith('/login');
 ---
 
 <!-- App header: shown only on top-level routes in app mode -->

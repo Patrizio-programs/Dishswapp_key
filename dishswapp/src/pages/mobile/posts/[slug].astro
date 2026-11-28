@@ -1,0 +1,88 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import MobileLayout from '../../layouts/MobileLayout.astro';
+
+export const prerender = true;
+
+// Generate static pages
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map(post => ({ params: { slug: post.id } }));
+}
+
+const { slug } = Astro.params;
+if (!slug) throw new Error('Slug not found');
+const post = await getEntry('posts', slug);
+
+if (!post) throw new Error('No post found for this slug');
+const { Content } = await render(post);
+---
+
+<MobileLayout
+  title={`${post.data.title} | DishSwapp`}
+  description={`Read "${post.data.title}" on the DishSwapp blog.`}
+>
+  <main class="mobile-post">
+    <a href="/mobile/" class="back-link">
+      <i class="bi bi-arrow-left"></i>
+      Back to home
+    </a>
+
+    <h1>{post.data.title}</h1>
+
+    <div class="post-body">
+      <Content />
+    </div>
+  </main>
+</MobileLayout>
+
+<style>
+  .mobile-post {
+    width: min(100% - 32px, 640px);
+    margin-inline: auto;
+    padding-block: 20px 48px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ds-teal);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: var(--ds-heading-font);
+    font-size: 1.9rem;
+    line-height: 1.2;
+    color: var(--ds-dark);
+    margin: 0 0 18px;
+  }
+
+  .post-body {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ds-dark);
+  }
+
+  /* The rendered MDoc content has no scoped styles of its own. */
+  .post-body :global(h2),
+  .post-body :global(h3) {
+    font-family: var(--ds-heading-font);
+    color: var(--ds-dark);
+    margin-top: 1.6em;
+  }
+
+  .post-body :global(a) {
+    color: var(--ds-teal);
+  }
+
+  .post-body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ds-radius-md);
+  }
+</style>

@@ -1,0 +1,218 @@
+---
+import MobileLayout from '../../../layouts/MobileLayout.astro';
+import MobileRecipeCard from '../../../components/mobile/MobileRecipeCard.astro';
+import { supabase, type Recipe } from '../../../lib/supabase';
+
+// Mobile version of the cuisine landing page. Same Supabase query as the
+// desktop page (live recipes whose tags overlap the cuisine, ordered by
+// title, paginated) presented as a single-column list of MobileRecipeCards.
+// All links stay inside the /mobile tree.
+
+const cuisine = Astro.params.cuisine ?? '';
+
+const cuisineName =
+  cuisine.charAt(0).toUpperCase() + cuisine.slice(1);
+
+const pageSize = 12;
+const requestedPage = Math.max(1, Number.parseInt(Astro.url.searchParams.get('page') ?? '1', 10) || 1);
+const titleCaseCuisine = cuisine.replace(/\b\w/g, (letter) => letter.toUpperCase());
+const cuisineVariants = [...new Set([cuisine, titleCaseCuisine, cuisine.toUpperCase()])];
+
+const { data, error, count } = await supabase
+  .from('recipes')
+  .select('*', { count: 'exact' })
+  .eq('status', 'live')
+  .overlaps('tags', cuisineVariants)
+  .order('title', { ascending: true })
+  .range((requestedPage - 1) * pageSize, requestedPage * pageSize - 1);
+
+if (error) {
+  console.error('Failed to fetch cuisine recipes:', error);
+}
+
+const filteredRecipes: Recipe[] = data ?? [];
+const totalRecipes = count ?? 0;
+const totalPages = Math.max(1, Math.ceil(totalRecipes / pageSize));
+const currentPage = Math.min(requestedPage, totalPages);
+if (requestedPage > totalPages) {
+  const redirectUrl = new URL(Astro.url);
+  redirectUrl.searchParams.set('page', String(totalPages));
+  return Astro.redirect(`${redirectUrl.pathname}${redirectUrl.search}`);
+}
+const makePageHref = (page: number) => {
+  const url = new URL(Astro.url);
+  url.searchParams.set('page', String(page));
+  return `${url.pathname}${url.search}`;
+};
+---
+
+<MobileLayout
+  title={`${cuisineName} Recipes | DishSwapp`}
+  description={
+    filteredRecipes.length > 0
+      ? `Cook ${filteredRecipes.length} ${cuisineName} recipe${filteredRecipes.length === 1 ? '' : 's'} shared by the DishSwapp community, including ${filteredRecipes.slice(0, 3).map((r) => r.title).join(', ')}.`
+      : `Explore ${cuisineName} recipes from the DishSwapp community.`
+  }
+  ogImage={filteredRecipes.find((r) => r.image_url)?.image_url ?? undefined}
+>
+  <main class="mobile-cuisine">
+    <header class="mobile-cuisine__header">
+      <a href="/mobile/recipes/" class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to recipes
+      </a>
+      <h1>{cuisineName} Recipes</h1>
+      <p aria-live="polite">
+        {totalRecipes} {totalRecipes === 1 ? 'recipe' : 'recipes'} found
+      </p>
+    </header>
+
+    {error ? (
+      <div class="mobile-cuisine__empty">
+        <h2>Recipes are temporarily unavailable</h2>
+        <p>Please try again in a moment.</p>
+      </div>
+    ) : filteredRecipes.length > 0 ? (
+      <div class="mobile-cuisine__list">
+        {filteredRecipes.map((recipe) => (
+          <MobileRecipeCard
+            recipe={recipe}
+            href={`/mobile/recipes/${recipe.slug}/`}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="mobile-cuisine__empty">
+        <h2>No {cuisineName} recipes yet</h2>
+        <p>Check back soon for new recipes!</p>
+        <a href="/mobile/recipes/" class="browse-link">
+          Browse all recipes
+        </a>
+      </div>
+    )}
+
+    {totalPages > 1 && (
+      <nav class="mobile-cuisine__pagination" aria-label="Cuisine recipe pages">
+        {currentPage > 1 ? (
+          <a href={makePageHref(currentPage - 1)}>
+            <i class="bi bi-chevron-left"></i> Previous
+          </a>
+        ) : (
+          <span class="is-disabled">
+            <i class="bi bi-chevron-left"></i> Previous
+          </span>
+        )}
+        <span>Page {currentPage} of {totalPages}</span>
+        {currentPage < totalPages ? (
+          <a href={makePageHref(currentPage + 1)}>
+            Next <i class="bi bi-chevron-right"></i>
+          </a>
+        ) : (
+          <span class="is-disabled">
+            Next <i class="bi bi-chevron-right"></i>
+          </span>
+        )}
+      </nav>
+    )}
+  </main>
+</MobileLayout>
+
+<style>
+  .mobile-cuisine {
+    padding: 14px 16px 40px;
+  }
+
+  .mobile-cuisine__header .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ds-teal);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  .mobile-cuisine__header h1 {
+    font-family: var(--ds-heading-font);
+    font-size: 1.8rem;
+    margin: 0 0 2px;
+  }
+
+  .mobile-cuisine__header p {
+    color: var(--ds-muted);
+    margin: 0 0 16px;
+    font-size: 0.85rem;
+  }
+
+  /* Recipe list */
+  .mobile-cuisine__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mobile-cuisine__empty {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--ds-white);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .mobile-cuisine__empty h2 {
+    font-size: 1.3rem;
+  }
+
+  .mobile-cuisine__empty p {
+    color: var(--ds-muted);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .browse-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--ds-teal);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  /* Pagination */
+  .mobile-cuisine__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    font-size: 0.85rem;
+  }
+
+  .mobile-cuisine__pagination a,
+  .mobile-cuisine__pagination .is-disabled {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border: 1px solid var(--ds-teal);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-white);
+    color: var(--ds-teal);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-cuisine__pagination a:active {
+    background: var(--ds-teal);
+    color: var(--ds-white);
+  }
+
+  .mobile-cuisine__pagination .is-disabled {
+    opacity: 0.45;
+  }
+
+  .mobile-cuisine__pagination > span:not(.is-disabled) {
+    color: var(--ds-muted);
+  }
+</style>

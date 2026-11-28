@@ -1,0 +1,29 @@
+---
+import MobileLayout from '../../layouts/MobileLayout.astro';
+import { SignIn } from '@clerk/astro/components';
+
+// Mobile version of the login page. Same Clerk <SignIn /> widget as the
+// desktop page, centered on the mobile layout. The mobile nav treats
+// /login as a flow route, so neither the tab bar nor the top nav renders
+// here — signing in is the only thing on screen.
+---
+
+<MobileLayout
+  title="Log in or sign up | DishSwapp"
+  description="Log in to DishSwapp to share your recipes and manage your cookbook."
+>
+  <main class="mobile-login">
+    <SignIn />
+  </main>
+</MobileLayout>
+
+<style>
+  .mobile-login {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    background: var(--ds-cream);
+  }
+</style>

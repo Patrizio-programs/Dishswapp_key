@@ -16,6 +16,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const recipeId = String(form.get('recipe_id') ?? '').trim();
     const action = String(form.get('action') ?? '');
     const destination = String(form.get('destination') ?? 'dashboard');
+    // Mobile pages send from=mobile so the redirect lands back in the
+    // /mobile tree instead of the desktop route.
+    const fromMobile = String(form.get('from') ?? '') === 'mobile';
     if (!recipeId || !['save', 'remove'].includes(action)) return response('Invalid saved recipe request.', 400);
 
     let slug: string | null = null;
@@ -48,11 +51,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
     }
 
+    const savedFlag = action === 'save' ? '1' : '0';
+    const mobilePrefix = fromMobile ? '/mobile' : '';
     const redirectPath = destination === 'recipe' && slug
-      ? `/recipes/${slug}/?saved=${action === 'save' ? '1' : '0'}`
+      ? `${mobilePrefix}/recipes/${slug}/?saved=${savedFlag}`
       : destination === 'cookbook'
-        ? `/cookbook?saved=${action === 'save' ? '1' : '0'}`
-        : `/dashboard?saved=${action === 'save' ? '1' : '0'}`;
+        ? `${mobilePrefix}/cookbook?saved=${savedFlag}`
+        : `${mobilePrefix}/dashboard?saved=${savedFlag}`;
     return Response.redirect(new URL(redirectPath, request.url), 303);
   } catch (error) {
     console.error('Saved recipe request failed:', error);
