@@ -1,7 +1,20 @@
 ---
 import { Show, UserButton } from "@clerk/astro/components";
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const rawPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+// Mobile pages live under /mobile/... — classify them by their desktop
+// equivalent route so the right header variant renders, and keep links
+// inside the mobile tree when a mobile version of the target page exists.
+const onMobilePage = rawPath === '/mobile' || rawPath.startsWith('/mobile/');
+const path = onMobilePage ? (rawPath.replace(/^\/mobile(?=\/|$)/, '') || '/') : rawPath;
+
+const mobileRoutes = new Set(['/', '/about', '/recipes', '/submit-recipe']);
+const link = (href: string) =>
+  onMobilePage && mobileRoutes.has(href.replace(/\/+$/, '') || '/')
+    ? (href === '/' ? '/mobile/' : `/mobile${href}`)
+    : href;
+
 const current = (href: string) => path === href || (href !== '/' && path.startsWith(`${href}/`)) ? 'page' : undefined;
 const searchIsCurrent = path === '/recipes' || path.startsWith('/recipes/');
 
@@ -17,12 +30,12 @@ const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') 
 <!-- App header: shown only on top-level routes in app mode -->
 {isTopLevel && (
 <header class="app-header d-lg-none" aria-label="App header">
-  <a class="navbar-brand" href="/">
+  <a class="navbar-brand" href={link('/')}>
     <img src="/img/dishswapp-wordmark-on-dark.png" width="120px" alt="DishSwapp" />
   </a>
   <div class="app-account">
     <Show when="signed-out">
-      <a href="/login" class="btn btn-auth rounded-pill px-3 py-1">Login</a>
+      <a href={link('/login')} class="btn btn-auth rounded-pill px-3 py-1">Login</a>
     </Show>
     <Show when="signed-in">
       <UserButton />
@@ -43,7 +56,7 @@ const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') 
 {showMobileTabBar && (
 <header class="mobile-top-nav d-lg-none" aria-label="Mobile top navigation">
   <div class="mobile-nav-logo">
-    <a href="/">
+    <a href={link('/')}>
       <img src="/img/dishswapp-wordmark-on-dark.png" width="120px" alt="DishSwapp" />
     </a>
   </div>
@@ -58,19 +71,19 @@ const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') 
 <!-- Mobile tab bar: shown on all top-level routes including home -->
 {showMobileTabBar && (
 <nav class="mobile-tab-bar d-lg-none" aria-label="Main mobile navigation">
-  <a href="/" aria-current={current('/')}>
+  <a href={link('/')} aria-current={current('/')}>
     <i class="bi bi-house" aria-hidden="true"></i><span>Home</span>
   </a>
-  <a href="/recipes/" aria-current={searchIsCurrent ? 'page' : undefined}>
+  <a href={link('/recipes/')} aria-current={searchIsCurrent ? 'page' : undefined}>
     <i class="bi bi-search" aria-hidden="true"></i><span>Search</span>
   </a>
-  <a href="/submit-recipe" aria-current={current('/submit-recipe')}>
+  <a href={link('/submit-recipe')} aria-current={current('/submit-recipe')}>
     <i class="bi bi-plus-circle" aria-hidden="true"></i><span>Submit</span>
   </a>
-  <a href="/cookbook" aria-current={current('/cookbook')}>
+  <a href={link('/cookbook')} aria-current={current('/cookbook')}>
     <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Cookbook</span>
   </a>
-  <a href="/dashboard" aria-current={current('/dashboard')}>
+  <a href={link('/dashboard')} aria-current={current('/dashboard')}>
     <i class="bi bi-person" aria-hidden="true"></i><span>Profile</span>
   </a>
 </nav>

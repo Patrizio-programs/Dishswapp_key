@@ -1,10 +1,13 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import MobileLayout from '../../layouts/MobileLayout.astro';
 import MobileCuisineCard from '../../components/mobile/MobileCuisineCard.astro';
 import MobileRecipeOfTheMonth from '../../components/mobile/MobileRecipeOfTheMonth.astro';
 ---
 
-<Layout title="DishSwapp Mobile" description="Collect, collaborate, cook.">
+<MobileLayout
+  title="DishSwapp | Collect, collaborate, cook."
+  description="DishSwapp is an open-source community where home cooks discover, share and improve recipes from Italian, Mexican, Asian kitchens and beyond."
+>
   <div class="container py-3">
     <h1>What sounds good?</h1>
     <p>Collect, collaborate, cook.</p>
@@ -14,4 +17,4 @@ import MobileRecipeOfTheMonth from '../../components/mobile/MobileRecipeOfTheMon
   </div>
   <MobileCuisineCard />
   <MobileRecipeOfTheMonth />
-</Layout>
+</MobileLayout>
