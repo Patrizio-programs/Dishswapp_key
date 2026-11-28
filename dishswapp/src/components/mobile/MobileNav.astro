@@ -8,7 +8,7 @@ const rawPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const onMobilePage = rawPath === '/mobile' || rawPath.startsWith('/mobile/');
 const path = onMobilePage ? (rawPath.replace(/^\/mobile(?=\/|$)/, '') || '/') : rawPath;
 
-const mobileRoutes = new Set(['/', '/about', '/recipes', '/login', '/submit-recipe', '/cookbook', '/dashboard']);
+const mobileRoutes = new Set(['/', '/about', '/recipes', '/login', '/submit-recipe', '/cookbook', '/dashboard', '/donate']);
 const link = (href: string) =>
   onMobilePage && mobileRoutes.has(href.replace(/\/+$/, '') || '/')
     ? (href === '/' ? '/mobile/' : `/mobile${href}`)
