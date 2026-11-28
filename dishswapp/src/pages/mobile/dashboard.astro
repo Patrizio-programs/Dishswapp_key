@@ -1,0 +1,560 @@
+---
+import MobileLayout from '../../layouts/MobileLayout.astro';
+import MobileRecipeCard from '../../components/mobile/MobileRecipeCard.astro';
+import { supabase, type Recipe } from '../../lib/supabase';
+
+// Mobile version of the dashboard. Same queries as the desktop page (own
+// recipes split into live / pending + saved recipes) on the mobile layout:
+// compact stat cards and single-column MobileRecipeCard lists with edit /
+// delete actions. All links stay inside the /mobile tree and the forms send
+// from=mobile so the APIs redirect back to /mobile/dashboard.
+
+const { isAuthenticated } = Astro.locals.auth();
+if (!isAuthenticated) return Astro.redirect('/mobile/login');
+const user = await Astro.locals.currentUser();
+if (!user) return Astro.redirect('/mobile/login');
+
+const { data: rows, error } = await supabase
+  .from('recipes')
+  .select('*')
+  .eq('submitted_by', user.id)
+  .order('created_at', { ascending: false });
+if (error) console.error('Dashboard query failed:', error);
+
+const userRecipes: Recipe[] = (rows ?? []) as Recipe[];
+
+// LIVE recipes — shown as cards, sorted alphabetically by title
+// (matches the sort used on /recipes).
+const liveRecipes = userRecipes
+  .filter((recipe) => recipe.status === 'live')
+  .sort((a, b) => a.title.localeCompare(b.title));
+
+// PENDING recipes — only the count matters on the stat card, but the
+// list below also lets the user keep editing them while they wait.
+const pendingCount = userRecipes.filter(
+  (recipe) => recipe.status === 'pending'
+).length;
+const pendingRecipes = userRecipes
+  .filter((recipe) => recipe.status === 'pending')
+  .sort((a, b) => b.created_at.localeCompare(a.created_at));
+const recipeUpdated = Astro.url.searchParams.get('updated') === '1';
+
+const { data: savedRows, error: savedRowsError } = await supabase.from('saved_recipes')
+  .select('recipe_id, saved_at').eq('user_id', user.id).order('saved_at', { ascending: false });
+if (savedRowsError) console.error('Dashboard saved recipes query failed:', savedRowsError);
+const savedOrder = new Map((savedRows ?? []).map((row) => [row.recipe_id, row.saved_at]));
+const savedIds = [...savedOrder.keys()];
+let savedRecipes: Recipe[] = [];
+if (savedIds.length) {
+  const { data: savedRecipeRows, error: savedRecipeError } = await supabase.from('recipes')
+    .select('*').in('id', savedIds).eq('status', 'live');
+  if (savedRecipeError) console.error('Could not load saved recipes:', savedRecipeError);
+  savedRecipes = ((savedRecipeRows ?? []) as Recipe[]).sort((a, b) =>
+    (savedOrder.get(b.id) ?? '').localeCompare(savedOrder.get(a.id) ?? '')
+  );
+}
+const savedNotice = Astro.url.searchParams.get('saved');
+
+// ---- Display name (same fallback chain as submit-recipe.astro) ----------
+const displayName =
+  [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+  user.username ||
+  user.primaryEmailAddress?.emailAddress ||
+  'DishSwapp cook';
+---
+
+<MobileLayout
+  title="Dashboard | DishSwapp"
+  description="Your personal DishSwapp kitchen."
+>
+  <main class="mobile-dashboard">
+    <!-- ===================== Header ===================== -->
+    <section class="dash-header">
+      <p class="ds-eyebrow">YOUR DISHSWAPP KITCHEN</p>
+
+      <h1 class="dash-title">
+        Welcome back<span class="dash-title-accent">, {displayName}</span>
+      </h1>
+
+      <p class="dash-subtitle">
+        Everything you've shared with the community, in one place. Live recipes
+        are cookable now; pending ones are waiting on review.
+      </p>
+
+      <div class="dash-actions">
+        <a class="dash-btn dash-btn--spice" href="/mobile/submit-recipe">
+          <i class="bi bi-plus-lg"></i>
+          Add a new recipe
+        </a>
+        <a class="dash-btn dash-btn--outline" href="/mobile/recipes/">
+          <i class="bi bi-search"></i>
+          Browse all recipes
+        </a>
+      </div>
+    </section>
+
+    {recipeUpdated && <p class="dash-updated" role="status"><i class="bi bi-check-circle"></i> Recipe changes saved.</p>}
+    {savedNotice === '1' && <p class="dash-updated" role="status"><i class="bi bi-bookmark-check"></i> Recipe added to your saved list.</p>}
+    {savedNotice === '0' && <p class="dash-updated" role="status"><i class="bi bi-bookmark"></i> Recipe removed from your saved list.</p>}
+
+    <!-- ===================== Stats ===================== -->
+    <section class="dash-stats">
+      <div class="dash-stat">
+        <span class="dash-stat__label">Live recipes</span>
+        <span class="dash-stat__value">{liveRecipes.length}</span>
+        <span class="dash-stat__caption">
+          {liveRecipes.length === 1
+            ? 'recipe is cookable on the site'
+            : 'recipes are cookable on the site'}
+        </span>
+      </div>
+
+      <div class="dash-stat dash-stat--pending">
+        <span class="dash-stat__badge">In review</span>
+        <span class="dash-stat__label">Pending review</span>
+        <span class="dash-stat__value">{pendingCount}</span>
+        <span class="dash-stat__caption">
+          {pendingCount === 1
+            ? 'recipe awaiting approval'
+            : 'recipes awaiting approval'}
+        </span>
+      </div>
+    </section>
+
+    <!-- ===================== Live recipes ===================== -->
+    <section>
+      <div class="dash-section-heading">
+        <h2>Your live recipes</h2>
+        <p>
+          {liveRecipes.length === 0
+            ? 'No live recipes yet'
+            : liveRecipes.length === 1
+              ? '1 recipe live on the site'
+              : `${liveRecipes.length} recipes live on the site`}
+        </p>
+      </div>
+
+      {liveRecipes.length > 0 ? (
+        <div class="dash-list">
+          {liveRecipes.map((recipe) => (
+            <div class="dash-card">
+              <MobileRecipeCard
+                recipe={recipe}
+                href={`/mobile/recipes/${recipe.slug}/`}
+              />
+
+              <div class="recipe-actions">
+                <a href={`/mobile/dashboard/edit/${recipe.id}`} class="recipe-action recipe-action--edit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit recipe</a>
+                <form method="POST" action="/api/delete-recipe" data-confirm={`Delete "${recipe.title}"? This can't be undone.`}>
+                  <input type="hidden" name="id" value={recipe.id} />
+                  <input type="hidden" name="from" value="mobile" />
+                  <button type="submit" class="recipe-action recipe-action--delete"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button>
+                </form>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div class="dash-empty">
+          <div class="dash-empty__icon" aria-hidden="true">
+            <i class="bi bi-journal-bookmark"></i>
+          </div>
+          <h3>No recipes yet — your kitchen is quiet.</h3>
+          <p>
+            Share your first recipe and it'll show up here once it's approved.
+            Tap <strong>“Add a new recipe”</strong> above to get started.
+          </p>
+        </div>
+      )}
+    </section>
+
+    {pendingRecipes.length > 0 && (
+      <section>
+        <div class="dash-section-heading">
+          <h2>Your pending recipes</h2>
+          <p>Waiting for review. You can keep editing them while they're pending.</p>
+        </div>
+        <div class="pending-list">
+          {pendingRecipes.map((recipe) => (
+            <article class="pending-item">
+              <div><h3>{recipe.title}</h3><p>Submitted {new Date(recipe.created_at).toLocaleDateString()}</p></div>
+              <div class="recipe-actions">
+                <a href={`/mobile/dashboard/edit/${recipe.id}`} class="recipe-action recipe-action--edit"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit recipe</a>
+                <form method="POST" action="/api/delete-recipe" data-confirm={`Delete "${recipe.title}"? This can't be undone.`}>
+                  <input type="hidden" name="id" value={recipe.id} />
+                  <input type="hidden" name="from" value="mobile" />
+                  <button type="submit" class="recipe-action recipe-action--delete"><i class="bi bi-trash" aria-hidden="true"></i> Delete</button>
+                </form>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section>
+      <div class="dash-section-heading">
+        <h2>Your saved recipes</h2>
+        <p>{savedRecipes.length} {savedRecipes.length === 1 ? 'recipe saved' : 'recipes saved for later'}</p>
+      </div>
+      {savedRecipes.length ? (
+        <div class="dash-list">
+          {savedRecipes.map((recipe) => (
+            <div class="dash-card">
+              <MobileRecipeCard recipe={recipe} href={`/mobile/recipes/${recipe.slug}/`} />
+              <form method="POST" action="/api/saved-recipes">
+                <input type="hidden" name="recipe_id" value={recipe.id} />
+                <input type="hidden" name="action" value="remove" />
+                <input type="hidden" name="destination" value="dashboard" />
+                <input type="hidden" name="from" value="mobile" />
+                <button type="submit" class="recipe-action recipe-action--delete"><i class="bi bi-bookmark-x" aria-hidden="true"></i> Remove saved recipe</button>
+              </form>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div class="saved-empty">
+          <p>Save a recipe to keep it handy for later.</p>
+          <a href="/mobile/recipes/" class="dash-btn dash-btn--outline">Browse recipes</a>
+        </div>
+      )}
+    </section>
+  </main>
+</MobileLayout>
+
+<script>
+  // Ask before deleting.
+  document
+    .querySelectorAll<HTMLFormElement>('form[data-confirm]')
+    .forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        if (!confirm(form.dataset.confirm)) event.preventDefault();
+      });
+    });
+</script>
+
+<style>
+  .mobile-dashboard {
+    padding: 14px 16px 44px;
+  }
+
+  /* ---------- Header ---------- */
+  .dash-header {
+    margin-bottom: 20px;
+  }
+
+  .dash-title {
+    font-family: var(--ds-heading-font);
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ds-dark);
+    margin: 6px 0 10px;
+  }
+
+  /* Pink italic accent mirrors the wordmark's "Swapp" (§04 / §16). */
+  .dash-title-accent {
+    color: var(--ds-pink);
+    font-style: italic;
+  }
+
+  .dash-subtitle {
+    color: var(--ds-muted);
+    line-height: 1.6;
+    font-size: 0.9rem;
+    margin: 0 0 18px;
+  }
+
+  /* ---------- CTA buttons ---------- */
+  .dash-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dash-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1 1 140px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-family: var(--ds-body-font);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* Spice = the one primary CTA on the page (§10). */
+  .dash-btn--spice {
+    background: var(--ds-spice);
+    color: #fff;
+    border: none;
+  }
+
+  .dash-btn--spice:active {
+    background: #c96a32;
+  }
+
+  /* Secondary = outline teal (§10). */
+  .dash-btn--outline {
+    background: transparent;
+    color: var(--ds-teal);
+    border: 1.5px solid var(--ds-teal);
+  }
+
+  .dash-btn--outline:active {
+    background: var(--ds-teal);
+    color: #fff;
+  }
+
+  /* ---------- Notices ---------- */
+  .dash-updated {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    color: #276243;
+    background: #e3f4e9;
+    border-radius: var(--ds-radius-sm);
+    font-size: 0.9rem;
+  }
+
+  /* ---------- Stats ---------- */
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .dash-stat {
+    background: #fff;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Pending card uses oat as the card-highlight fill (§05 oat role) and a
+     small pink badge as the only pink element. */
+  .dash-stat--pending {
+    background: var(--ds-oat, #efe5d4);
+    border-color: transparent;
+  }
+
+  .dash-stat__badge {
+    align-self: flex-start;
+    background: var(--ds-pink);
+    color: #2c2a28;
+    font-family: var(--ds-mono-font);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 2px;
+  }
+
+  .dash-stat__label {
+    font-family: var(--ds-mono-font);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ds-teal);
+  }
+
+  .dash-stat__value {
+    font-family: var(--ds-heading-font);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ds-dark);
+    font-feature-settings: 'tnum' 1;
+  }
+
+  .dash-stat__caption {
+    font-size: 0.78rem;
+    color: var(--ds-muted);
+  }
+
+  /* ---------- Sections ---------- */
+  section {
+    margin-bottom: 30px;
+  }
+
+  .dash-section-heading {
+    margin-bottom: 12px;
+  }
+
+  .dash-section-heading h2 {
+    font-family: var(--ds-heading-font);
+    font-size: 1.25rem;
+    color: var(--ds-dark);
+    margin: 0 0 2px;
+  }
+
+  .dash-section-heading p {
+    color: var(--ds-muted);
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  .dash-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .dash-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dash-card > form {
+    margin: 0;
+  }
+
+  /* ---------- Recipe actions ---------- */
+  .recipe-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .recipe-actions > a,
+  .recipe-actions > form {
+    flex: 1;
+  }
+
+  .recipe-actions form {
+    display: flex;
+    margin: 0;
+  }
+
+  .recipe-action {
+    width: 100%;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--ds-radius-sm);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .recipe-action--edit {
+    background: var(--ds-teal);
+    color: white;
+  }
+
+  .recipe-action--edit:active {
+    background: #315f68;
+  }
+
+  .recipe-action--delete {
+    border-color: #d8a5a0;
+    background: white;
+    color: #9c302a;
+  }
+
+  .recipe-action--delete:active {
+    border-color: #9c302a;
+    background: #fff3f2;
+  }
+
+  /* ---------- Pending list ---------- */
+  .pending-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pending-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .pending-item h3 {
+    margin: 0 0 4px;
+    color: var(--ds-dark);
+    font: 700 1.05rem var(--ds-heading-font);
+  }
+
+  .pending-item p {
+    margin: 0;
+    color: var(--ds-muted);
+    font-size: 0.82rem;
+  }
+
+  /* ---------- Saved empty ---------- */
+  .saved-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border: 1px dashed var(--ds-border);
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-cream);
+  }
+
+  .saved-empty p {
+    margin: 0;
+    color: var(--ds-muted);
+    font-size: 0.9rem;
+  }
+
+  /* ---------- Empty state ---------- */
+  .dash-empty {
+    text-align: center;
+    background: var(--ds-cream);
+    border: 1px dashed var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    padding: 40px 20px;
+  }
+
+  .dash-empty__icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ds-pink);
+    color: var(--ds-dark);
+    font-size: 1.4rem;
+  }
+
+  .dash-empty h3 {
+    font-family: var(--ds-heading-font);
+    font-size: 1.2rem;
+    color: var(--ds-dark);
+    margin: 0 0 8px;
+  }
+
+  .dash-empty p {
+    color: var(--ds-muted);
+    margin: 0 auto;
+    max-width: 340px;
+    line-height: 1.7;
+    font-size: 0.9rem;
+  }
+</style>
