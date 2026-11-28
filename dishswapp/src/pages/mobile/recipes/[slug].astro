@@ -1,6 +1,5 @@
 ---
-import Layout from '../../../layouts/Layout.astro';
-import Navbar from '../../../components/Navbar.astro';
+import MobileLayout from '../../../layouts/MobileLayout.astro';
 import { supabase, type Recipe } from '../../../lib/supabase';
 
 const slug = Astro.params.slug;
@@ -101,13 +100,12 @@ const recipeJsonLd = recipe
   : undefined;
 ---
 
-<Layout
+<MobileLayout
   title={recipe ? `${title} | DishSwapp` : 'Recipe Not Found | DishSwapp'}
   description={metaDescription}
   ogImage={image}
 >
   {recipeJsonLd && <script type="application/ld+json" set:html={JSON.stringify(recipeJsonLd)} />}
-  <Navbar />
   <div class="app-flow-bar-placeholder"></div>
 
   <main>
@@ -274,7 +272,7 @@ const recipeJsonLd = recipe
   </main>
 
 
-</Layout>
+</MobileLayout>
 
 <script>
   const printButton = document.querySelector('#print-recipe');
