@@ -11,9 +11,13 @@ import Navbar from "../components/Navbar.astro"
 import CuisineCard from "../components/CuisineCard.astro"
 import RecipeOfTheMonth from '../components/RecipeOfTheMonth.astro';
 import Footer from "../components/Footer.astro"
+import MobileLayout from '../layouts/MobileLayout.astro';
+import MobileIndex from './mobile/index.astro';
 ---
 
-<Layout
+
+<div class="desktop">
+<Layout 
   title="DishSwapp | Collect, collaborate, cook."
   description="DishSwapp is an open-source community where home cooks discover, share and improve recipes from Italian, Mexican, Asian kitchens and beyond."
 >
@@ -27,7 +31,17 @@ import Footer from "../components/Footer.astro"
 <RecipeOfTheMonth />
 <Footer></Footer>
 </Layout>
+</div>
 
+<div class="mobile">
+<MobileLayout
+  title="DishSwapp | Collect, collaborate, cook."
+  description="DishSwapp is an open-source community where home cooks discover, share and improve recipes from Italian, Mexican, Asian kitchens and beyond."
+>
+<MobileIndex />
+</MobileLayout>
+
+</div>
 <style>
   :global(html.app-mode) .app-home-links {
     display: flex !important;
@@ -39,5 +53,19 @@ import Footer from "../components/Footer.astro"
   :global(html.app-mode) .app-home-links a {
     color: var(--ds-teal);
     text-decoration: none;
+  }
+
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
   }
 </style>
