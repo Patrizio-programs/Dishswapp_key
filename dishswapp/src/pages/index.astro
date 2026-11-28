@@ -1,16 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import Footer from '../components/Footer.astro';
 
 // The featured recipe changes with the current month, so render this page per request.
 export const prerender = false;
 
 const posts = await getCollection('posts');
+import Hero  from '../components/Hero.astro';
 import Navbar from "../components/Navbar.astro"
 import CuisineCard from "../components/CuisineCard.astro"
 import RecipeOfTheMonth from '../components/RecipeOfTheMonth.astro';
+import Footer from "../components/Footer.astro"
 ---
 
 <Layout
@@ -22,7 +22,7 @@ import RecipeOfTheMonth from '../components/RecipeOfTheMonth.astro';
   <a href="/about">About</a>
   <a href="/donate">Donate</a>
 </div>
-<Hero></Hero>
+<Hero />
 <CuisineCard></CuisineCard>
 <RecipeOfTheMonth />
 <Footer></Footer>

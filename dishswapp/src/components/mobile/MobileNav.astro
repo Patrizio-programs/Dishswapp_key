@@ -39,6 +39,22 @@ const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') 
 </div>
 )}
 
+<!-- Mobile top navbar: shown on all mobile view pages -->
+{showMobileTabBar && (
+<header class="mobile-top-nav d-lg-none" aria-label="Mobile top navigation">
+  <div class="mobile-nav-logo">
+    <a href="/">
+      <img src="/img/dishswapp-wordmark-on-dark.png" width="120px" alt="DishSwapp" />
+    </a>
+  </div>
+  <div class="mobile-nav-actions">
+    <button type="button" class="mobile-nav-plus-btn" aria-label="Add">
+      <i class="bi bi-plus" aria-hidden="true"></i>
+    </button>
+  </div>
+</header>
+)}
+
 <!-- Mobile tab bar: shown on all top-level routes including home -->
 {showMobileTabBar && (
 <nav class="mobile-tab-bar d-lg-none" aria-label="Main mobile navigation">

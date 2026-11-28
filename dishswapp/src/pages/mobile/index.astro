@@ -1,14 +1,18 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Hero from '../../components/Hero.astro';
-import CuisineCard from '../../components/CuisineCard.astro';
-import RecipeOfTheMonth from '../../components/RecipeOfTheMonth.astro';
-
-const SITE = "https://dishswapp.pgmja.com";
+import MobileCuisineCard from '../../components/mobile/MobileCuisineCard.astro';
+import MobileRecipeOfTheMonth from '../../components/mobile/MobileRecipeOfTheMonth.astro';
 ---
 
 <Layout title="DishSwapp Mobile" description="Collect, collaborate, cook.">
-  <Hero />
-  <CuisineCard />
-  <RecipeOfTheMonth />
+  <div class="container py-3">
+    <h1>What sounds good?</h1>
+    <p>Collect, collaborate, cook.</p>
+    <div class="search-box mb-4">
+      <input type="text" class="form-control" placeholder="Search recipes or ingredients" />
+    </div>
+  </div>
+  MOBILE VIEW TEST
+  <MobileCuisineCard />
+  <MobileRecipeOfTheMonth />
 </Layout>

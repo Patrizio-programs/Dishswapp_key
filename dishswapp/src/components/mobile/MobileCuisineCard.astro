@@ -1,0 +1,99 @@
+---
+// MobileCuisineCard.astro
+// Mobile-specific cuisine card component - horizontal scrolling pill layout
+
+const cards = [
+  {
+    cuisine: "Italian",
+    slug: "italian",
+    description: "Slow ragù, bright pesto, perfect pasta.",
+    badge: null,
+    color: "#F5C6C6",
+  },
+  {
+    cuisine: "Mexican",
+    slug: "mexican",
+    description: "Tinga, mole, tacos, the works.",
+    badge: null,
+    color: "#C8A47E",
+  },
+  {
+    cuisine: "Asian",
+    slug: "asian",
+    description: "Maple salmon, miso ramen, congee.",
+    badge: null,
+    color: "#BBD3E7",
+  },
+];
+---
+
+<section class="mobile-cuisine-card-section">
+  <div class="mobile-cuisine-scroll">
+    <a href="/recipes/" class="mobile-cuisine-pill cuisine-all">
+      All
+    </a>
+    {cards.map((card) => (
+      <a
+        href={`/cuisine/${card.slug}/`}
+        class="mobile-cuisine-pill"
+        style={`--pill-color: ${card.color}`}
+      >
+        {card.cuisine}
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .mobile-cuisine-card-section {
+    padding: 16px 16px 8px;
+  }
+
+  .mobile-cuisine-scroll {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-cuisine-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-cuisine-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: 600 0.8125rem var(--ds-body-font, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+
+  .mobile-cuisine-pill:not(.cuisine-all) {
+    background: var(--pill-color);
+    color: var(--ds-dark);
+    border: 1px solid transparent;
+    box-shadow: 0 1px 2px rgba(44, 42, 40, 0.08);
+  }
+
+  .mobile-cuisine-pill:not(.cuisine-all):active {
+    transform: scale(0.98);
+  }
+
+  .mobile-cuisine-pill.cuisine-all {
+    background: var(--ds-teal);
+    color: var(--ds-white);
+    border: 1px solid var(--ds-teal);
+  }
+
+  .mobile-cuisine-pill.cuisine-all:active {
+    background: var(--ds-teal-dark);
+    border-color: var(--ds-teal-dark);
+  }
+</style>

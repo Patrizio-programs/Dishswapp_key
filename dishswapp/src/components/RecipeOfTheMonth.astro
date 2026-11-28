@@ -16,23 +16,68 @@ const monthName = new Date(new Date().getFullYear(), currentMonth - 1, 1)
 ---
 
 {recipe && <section class="rotm-wrap" aria-label={`Recipe of the month: ${recipe.title}`}>
-  <div class="rotm-card">
+  <!-- Desktop version (original wide teal card) -->
+  <div class="rotm-card-desktop">
     <div>
       <p class="rotm-eyebrow">Recipe of the month · {monthName}</p>
       <h2>{recipe.title}</h2>
       {recipe.description && <p class="rotm-description">{recipe.description}</p>}
     </div>
-    <a href={`/recipes/${recipe.slug}/`} class="rotm-link">Read &amp; cook <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    <a href={`/recipes/${recipe.slug}/`} class="rotm-link">Read & cook <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
   </div>
 </section>}
 
 <style>
-  .rotm-wrap { padding: 0 0 28px; }
-  .rotm-card { width: min(1320px, calc(100% - 24px)); min-height: 92px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 20px; border-radius: var(--ds-radius-md); background: var(--ds-teal-dark); color: white; }
-  .rotm-eyebrow { margin: 0 0 5px; color: var(--ds-pink-soft); font: 500 .72rem 'JetBrains Mono', monospace; letter-spacing: .18em; text-transform: uppercase; }
-  .rotm-card h2 { margin: 0; color: white; font: 700 1.35rem 'Playfair Display', Georgia, serif; }
-  .rotm-description { margin: 5px 0 0; color: rgba(255,255,255,.82); font-size: .9rem; }
-  .rotm-link { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.72); border-radius: var(--ds-radius-md); background: transparent; color: white; font-size: .86rem; font-weight: 600; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
-  .rotm-link:hover { background: white; color: var(--ds-teal-dark); }
-  @media (max-width: 600px) { .rotm-card { align-items: flex-start; flex-direction: column; gap: 14px; } }
+  .rotm-wrap { padding: 0 0 32px; }
+
+  /* Desktop card styles (original) */
+  .rotm-card-desktop {
+    width: min(1320px, calc(100% - 24px));
+    min-height: 92px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 20px;
+    border-radius: var(--ds-radius-md);
+    background: var(--ds-teal-dark);
+    color: white;
+  }
+  .rotm-card-desktop .rotm-eyebrow {
+    margin: 0 0 5px;
+    color: var(--ds-pink-soft);
+    font: 500 .72rem 'JetBrains Mono', monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .rotm-card-desktop h2 {
+    margin: 0;
+    color: white;
+    font: 700 1.35rem 'Playfair Display', Georgia, serif;
+  }
+  .rotm-card-desktop .rotm-description {
+    margin: 5px 0 0;
+    color: rgba(255,255,255,.82);
+    font-size: .9rem;
+  }
+  .rotm-card-desktop .rotm-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid rgba(255,255,255,.72);
+    border-radius: var(--ds-radius-md);
+    background: transparent;
+    color: white;
+    font-size: .86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .rotm-card-desktop .rotm-link:hover {
+    background: white;
+    color: var(--ds-teal-dark);
+  }
 </style>

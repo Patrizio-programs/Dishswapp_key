@@ -1,0 +1,198 @@
+---
+import { supabase, type Recipe } from '../../lib/supabase';
+
+const currentMonth = new Date().getMonth() + 1;
+const { data, error } = await supabase
+  .from('recipes')
+  .select('*')
+  .eq('status', 'live')
+  .eq('featured_month', currentMonth)
+  .maybeSingle();
+
+if (error) console.error('Could not load recipe of the month:', error);
+const recipe = data as Recipe | null;
+const monthName = new Date(new Date().getFullYear(), currentMonth - 1, 1)
+  .toLocaleString('en', { month: 'long' });
+---
+
+{recipe && <section class="mobile-rotm" aria-label={`Recipe of the month: ${recipe.title}`}>
+  <div class="mobile-rotm-card">
+    <div class="mobile-rotm-header">
+      {recipe.image_url ? (
+        <img
+          src={recipe.image_url}
+          alt={recipe.title}
+          class="mobile-rotm-banner"
+          loading="lazy"
+        />
+      ) : (
+        <div class="mobile-rotm-banner-placeholder">
+          <span class="mobile-rotm-placeholder-text">DishSwapp</span>
+        </div>
+      )}
+    </div>
+    <div class="mobile-rotm-content">
+      <p class="mobile-rotm-eyebrow">Recipe of the month · {monthName}</p>
+      <h2 class="mobile-rotm-title">{recipe.title}</h2>
+      {recipe.description && <p class="mobile-rotm-description">{recipe.description}</p>}
+    </div>
+    <div class="mobile-rotm-actions">
+      {recipe.tags && recipe.tags.length > 0 && (
+        <div class="mobile-rotm-meta">
+          {recipe.tags[0] && <span class="mobile-rotm-cuisine">{recipe.tags[0]}</span>}
+          {recipe.prep_time !== undefined && <span class="mobile-rotm-time">{recipe.prep_time} MIN</span>}
+          {recipe.cook_time !== undefined && <span class="mobile-rotm-cook-time">{recipe.cook_time} MIN</span>}
+          {(() => { const total = (recipe.prep_time ?? 0) + (recipe.cook_time ?? 0); return total > 0 ? <span class="mobile-rotm-total-time">{total} MIN</span> : null; })()}
+          {recipe.servings !== undefined && <span class="mobile-rotm-servings">{recipe.servings} SERVINGS</span>}
+        </div>
+      )}
+      <a href={`/recipes/${recipe.slug}/`} class="mobile-rotm-link">Read & cook <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      <button class="mobile-rotm-heart-btn" aria-label="Save recipe">
+        <i class="bi bi-heart" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</section>}
+
+<style>
+  .mobile-rotm {
+    padding: 0 16px 24px;
+  }
+
+  .mobile-rotm-card {
+    width: 100%;
+    max-width: 100%;
+    background: var(--ds-white);
+    color: var(--ds-dark);
+    border-radius: var(--ds-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--ds-shadow-lg);
+  }
+
+  .mobile-rotm-card,
+  .mobile-rotm-card * {
+    box-sizing: border-box;
+  }
+
+  .mobile-rotm-banner {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mobile-rotm-banner-placeholder {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, var(--ds-teal), var(--ds-teal-light));
+    color: white;
+    display: grid;
+    place-items: center;
+    font-family: var(--ds-heading-font);
+    font-size: 1.5rem;
+  }
+
+  .mobile-rotm-header { width: 100%; }
+
+  .mobile-rotm-content {
+    padding: 20px 20px;
+  }
+
+  .mobile-rotm-eyebrow {
+    margin: 0 0 8px;
+    color: var(--ds-pink-soft);
+    font: 500 .72rem 'JetBrains Mono', monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .mobile-rotm-title {
+    margin: 0 0 12px;
+    color: var(--ds-dark);
+    font: 700 1.5rem 'Playfair Display', Georgia, serif;
+    line-height: 1.3;
+  }
+
+  .mobile-rotm-description {
+    margin: 0 0 16px;
+    color: var(--ds-muted);
+    font-size: .95rem;
+    line-height: 1.6;
+  }
+
+  .mobile-rotm-actions {
+    padding: 0 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mobile-rotm-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin: 0 0 12px;
+    font-size: .8rem;
+    color: var(--ds-muted);
+  }
+
+  .mobile-rotm-cuisine {
+    background: var(--ds-pink-soft);
+    color: var(--ds-dark);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .mobile-rotm-time,
+  .mobile-rotm-cook-time,
+  .mobile-rotm-total-time {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ds-teal);
+  }
+
+  .mobile-rotm-servings {
+    color: var(--ds-teal);
+  }
+
+  .mobile-rotm-link {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-md);
+    background: transparent;
+    color: var(--ds-dark);
+    font-size: .86rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .mobile-rotm-link:hover { background: var(--ds-teal-dark); color: white; }
+
+  .mobile-rotm-heart-btn {
+    align-self: flex-start;
+    padding: 8px;
+    border: none;
+    background: transparent;
+    color: var(--ds-muted);
+    border-radius: var(--ds-radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 160ms ease, background-color 160ms ease;
+  }
+
+  .mobile-rotm-heart-btn:hover {
+    background: var(--ds-teal-soft);
+    color: var(--ds-teal);
+  }
+
+  .mobile-rotm-heart-btn i {
+    font-size: 1.2rem;
+  }
+</style>
