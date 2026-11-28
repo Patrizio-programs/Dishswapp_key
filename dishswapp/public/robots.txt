@@ -1,0 +1,12 @@
+# DishSwapp robots.txt
+#
+# Desktop pages are the canonical, indexable URLs. The /mobile/ tree is a
+# device-specific mirror (noindex + desktop canonical in MobileLayout) and
+# the admin/API surfaces are not public content, so crawlers skip them.
+
+User-agent: *
+Allow: /
+Disallow: /mobile/
+Disallow: /keystatic/
+Disallow: /admin/
+Disallow: /api/
