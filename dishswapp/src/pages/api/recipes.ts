@@ -48,6 +48,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     // ---- Parse + validate (unchanged rules) -------------------------------
     const form = await request.formData();
 
+    // Mobile pages send from=mobile so the post-submit redirect lands back
+    // in the /mobile tree instead of the desktop route.
+    const fromMobile = String(form.get("from") || "") === "mobile";
+
     const title = String(form.get("title") || "").trim();
     const description = String(form.get("description") || "").trim();
     const ingredientsText = String(form.get("ingredients") || "");
@@ -218,7 +222,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return response("Could not create a unique recipe name.", 500);
     }
 
-    return Response.redirect(new URL("/recipe-submitted", request.url), 303);
+    return Response.redirect(
+      new URL(
+        fromMobile ? "/mobile/recipe-submitted" : "/recipe-submitted",
+        request.url,
+      ),
+      303,
+    );
   } catch (error) {
     console.error("Recipe submission error:", error);
 

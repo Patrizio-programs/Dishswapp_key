@@ -1,0 +1,127 @@
+import MobileLayout from '../../layouts/MobileLayout.astro';
+
+// Mobile version of the recipe-submitted confirmation page. Same message
+// as desktop; the action buttons stay inside the /mobile tree and the card
+// is styled mobile-first (compact card, stacked pill buttons).
+---
+
+<MobileLayout
+  title="Recipe Submitted | DishSwapp"
+  description="Thanks for sharing your recipe with the DishSwapp community."
+>
+  <main class="success-page">
+    <div class="success-card">
+      <div class="success-icon">
+        <i class="bi bi-check-lg"></i>
+      </div>
+
+      <span class="eyebrow">THANK YOU FOR SHARING</span>
+
+      <h1>Your recipe has been submitted!</h1>
+
+      <p>
+        Thank you for sharing your recipe with the DishSwapp community.
+        Your submission is now pending review and should be approved
+        within 24 hours.
+      </p>
+
+      <p class="note">
+        Once approved, your recipe will appear in our recipe collection.
+      </p>
+
+      <div class="success-actions">
+        <a href="/mobile/recipes/" class="primary-btn">Explore recipes</a>
+        <a href="/mobile/submit-recipe" class="secondary-btn">Submit another recipe</a>
+      </div>
+    </div>
+  </main>
+</MobileLayout>
+
+<style>
+  .success-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px 64px;
+    background: #f8f9f6;
+    min-height: 70vh;
+  }
+
+  .success-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 40px 24px;
+    text-align: center;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.06);
+  }
+
+  .success-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e6f3e9;
+    color: #16703d;
+    font-size: 32px;
+  }
+
+  .eyebrow {
+    color: #16703d;
+    font-family: var(--ds-mono-font);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+  }
+
+  h1 {
+    margin: 12px 0;
+    font-family: var(--ds-heading-font);
+    font-size: 1.7rem;
+    line-height: 1.2;
+    color: #083045;
+  }
+
+  .success-card p {
+    color: #626b67;
+    line-height: 1.7;
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .note {
+    font-size: 0.82rem;
+    margin-top: 10px;
+  }
+
+  .success-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .success-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .primary-btn {
+    background: #16703d;
+    color: #fff;
+  }
+
+  .secondary-btn {
+    border: 1px solid #16703d;
+    color: #16703d;
+  }
+</style>

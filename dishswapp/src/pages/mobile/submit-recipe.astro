@@ -1,4 +1,3 @@
----
 import MobileLayout from '../../layouts/MobileLayout.astro';
 import { Show } from '@clerk/astro/components';
 
@@ -50,6 +49,10 @@ const authorName = user
           method="POST"
           enctype="multipart/form-data"
         >
+          <!-- Tells the API this submission came from the mobile tree, so the
+               post-submit redirect lands on /mobile/recipe-submitted. -->
+          <input type="hidden" name="from" value="mobile" />
+
           <section class="form-section">
             <h2>Recipe details</h2>
 
