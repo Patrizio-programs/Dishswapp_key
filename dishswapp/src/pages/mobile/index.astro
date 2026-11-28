@@ -1,5 +1,6 @@
 ---
 import MobileLayout from '../../layouts/MobileLayout.astro';
+import MobileHero from '../../components/mobile/MobileHero.astro';
 import MobileCuisineCard from '../../components/mobile/MobileCuisineCard.astro';
 import MobileRecipeOfTheMonth from '../../components/mobile/MobileRecipeOfTheMonth.astro';
 ---
@@ -8,13 +9,7 @@ import MobileRecipeOfTheMonth from '../../components/mobile/MobileRecipeOfTheMon
   title="DishSwapp | Collect, collaborate, cook."
   description="DishSwapp is an open-source community where home cooks discover, share and improve recipes from Italian, Mexican, Asian kitchens and beyond."
 >
-  <div class="container py-3">
-    <h1>What sounds good?</h1>
-    <p>Collect, collaborate, cook.</p>
-    <div class="search-box mb-4">
-      <input type="text" class="form-control" placeholder="Search recipes or ingredients" />
-    </div>
-  </div>
+  <MobileHero />
   <MobileCuisineCard />
   <MobileRecipeOfTheMonth />
 </MobileLayout>
