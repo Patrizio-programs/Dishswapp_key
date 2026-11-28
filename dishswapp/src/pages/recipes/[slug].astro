@@ -1,7 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MobileLayout from '../../layouts/MobileLayout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
+import MobileRecipe from '../mobile/recipes/[slug].astro';
 import { supabase, type Recipe } from '../../lib/supabase';
 
 // Look the recipe up by slug. Only approved ("live") recipes are public.
@@ -104,6 +106,7 @@ const recipeJsonLd = recipe
   : undefined;
 ---
 
+<div class="desktop">
 <Layout
   title={recipe ? `${title} | DishSwapp` : 'Recipe Not Found | DishSwapp'}
   description={metaDescription}
@@ -278,12 +281,23 @@ const recipeJsonLd = recipe
 
   <Footer />
 </Layout>
+</div>
+
+<div class="mobile">
+  <MobileLayout
+    title={recipe ? `${title} | DishSwapp` : 'Recipe Not Found | DishSwapp'}
+    description={metaDescription}
+    ogImage={image}
+  >
+    <MobileRecipe />
+  </MobileLayout>
+</div>
 
 
 <script>
-  const printButton = document.querySelector('#print-recipe');
-  const shareButton = document.querySelector('#share-recipe');
-  const shareStatus = document.querySelector('#share-status');
+  const printButton = document.querySelector('.desktop #print-recipe');
+  const shareButton = document.querySelector('.desktop #share-recipe');
+  const shareStatus = document.querySelector('.desktop #share-status');
 
   printButton?.addEventListener('click', () => {
     window.print();
@@ -320,6 +334,20 @@ const recipeJsonLd = recipe
 
 
 <style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+
   .recipe-page {
     padding-top: 35px;
     padding-bottom: 80px;

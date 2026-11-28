@@ -1,7 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import MobileLayout from "../layouts/MobileLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import MobileSubmitRecipe from './mobile/submit-recipe.astro';
 import { Show } from "@clerk/astro/components";
 
 const { isAuthenticated } = Astro.locals.auth();
@@ -22,6 +24,7 @@ const authorName = user
   : "";
 ---
 
+<div class="desktop">
 <Layout title="Submit a Recipe">
   <Navbar />
   <div class="app-flow-bar-placeholder"></div>
@@ -214,15 +217,41 @@ const authorName = user
 
     <div slot="fallback">
       <script is:inline>
-        window.location.replace("/login");
+        if (!window.matchMedia("(max-width: 768px)").matches) {
+          window.location.replace("/login");
+        }
       </script>
     </div>
   </Show>
 
   <Footer />
 </Layout>
+</div>
+
+<div class="mobile">
+  <MobileLayout
+    title="Submit a Recipe | DishSwapp"
+    description="Share your recipe with the DishSwapp community. Add a recipe, get it reviewed, and let others discover something delicious."
+  >
+    <MobileSubmitRecipe />
+  </MobileLayout>
+</div>
 
 <style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+
   /* ===== Submit Recipe — visual polish only (no markup / logic changes) ===== */
 
   .submit-page {

@@ -8,10 +8,13 @@
 //     while you read; on mobile it follows them.
 
 import Layout from '../layouts/Layout.astro';
+import MobileLayout from '../layouts/MobileLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import MobileDonate from './mobile/donate.astro';
 ---
 
+<div class="desktop">
 <Layout
   title="Donate | Support DishSwapp"
   description="DishSwapp is independent and completely free. Donations go straight into building new features for the community. Every bit helps, thank you!"
@@ -100,8 +103,32 @@ import Footer from '../components/Footer.astro';
 
   <Footer />
 </Layout>
+</div>
+
+<div class="mobile">
+  <MobileLayout
+    title="Donate | Support DishSwapp"
+    description="DishSwapp is independent and completely free. Donations go straight into building new features for the community. Every bit helps, thank you!"
+  >
+    <MobileDonate />
+  </MobileLayout>
+</div>
 
 <style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+
   .donate {
     --donate-teal-dark: #2a535c;
     --donate-teal-tint: #e5edef;

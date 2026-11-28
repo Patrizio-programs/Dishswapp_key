@@ -1,8 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import MobileLayout from '../../layouts/MobileLayout.astro';
 import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
+import MobileRecipes from '../mobile/recipes/index.astro';
 import { supabase, type Recipe } from '../../lib/supabase';
 
 const pageSize = 9;
@@ -45,6 +47,7 @@ const makePageHref = (page: number) => {
 };
 ---
 
+<div class="desktop">
 <Layout
   title="Explore Recipes | DishSwapp"
   description="Browse community-shared recipes across cuisines and kitchens on DishSwapp. Discover, cook and share recipes from around the world."
@@ -107,8 +110,32 @@ const makePageHref = (page: number) => {
   </main>
   <Footer />
 </Layout>
+</div>
+
+<div class="mobile">
+  <MobileLayout
+    title="Explore Recipes | DishSwapp"
+    description="Browse community-shared recipes across cuisines and kitchens on DishSwapp. Discover, cook and share recipes from around the world."
+  >
+    <MobileRecipes />
+  </MobileLayout>
+</div>
 
 <style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+
   .recipes-header { background: var(--ds-cream); padding: 75px 0 65px; text-align: center; }
   .recipes-header h1 { font-family: var(--ds-heading-font); font-size: clamp(2.5rem, 5vw, 4rem); color: var(--ds-dark); margin: 12px 0; }
   .recipes-intro { color: var(--ds-muted); max-width: 560px; margin: 0 auto; line-height: 1.7; }

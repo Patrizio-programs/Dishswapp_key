@@ -225,7 +225,7 @@ const displayName =
 <script>
   // Ask before deleting.
   document
-    .querySelectorAll<HTMLFormElement>('form[data-confirm]')
+    .querySelectorAll<HTMLFormElement>('.mobile-dashboard form[data-confirm]')
     .forEach((form) => {
       form.addEventListener('submit', (event) => {
         if (!confirm(form.dataset.confirm)) event.preventDefault();

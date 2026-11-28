@@ -219,7 +219,12 @@ const authorName = user
 
     <div slot="fallback">
       <script is:inline>
-        window.location.replace("/mobile/login");
+        if (
+          window.location.pathname.startsWith("/mobile/") ||
+          window.matchMedia("(max-width: 768px)").matches
+        ) {
+          window.location.replace("/mobile/login");
+        }
       </script>
     </div>
   </Show>

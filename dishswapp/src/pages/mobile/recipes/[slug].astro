@@ -275,9 +275,9 @@ const recipeJsonLd = recipe
 </MobileLayout>
 
 <script>
-  const printButton = document.querySelector('#print-recipe');
-  const shareButton = document.querySelector('#share-recipe');
-  const shareStatus = document.querySelector('#share-status');
+  const printButton = document.querySelector('.mobile #print-recipe');
+  const shareButton = document.querySelector('.mobile #share-recipe');
+  const shareStatus = document.querySelector('.mobile #share-status');
 
   printButton?.addEventListener('click', () => {
     window.print();

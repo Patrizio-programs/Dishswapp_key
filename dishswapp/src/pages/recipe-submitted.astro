@@ -1,9 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import MobileLayout from "../layouts/MobileLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import MobileRecipeSubmitted from './mobile/recipe-submitted.astro';
 ---
 
+<div class="desktop">
 <Layout
   title="Recipe Submitted | DishSwapp"
   description="Thanks for sharing your recipe with the DishSwapp community."
@@ -137,3 +140,29 @@ import Footer from "../components/Footer.astro";
     }
   </style>
 </Layout>
+</div>
+
+<div class="mobile">
+  <MobileLayout
+    title="Recipe Submitted | DishSwapp"
+    description="Thanks for sharing your recipe with the DishSwapp community."
+  >
+    <MobileRecipeSubmitted />
+  </MobileLayout>
+</div>
+
+<style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+</style>

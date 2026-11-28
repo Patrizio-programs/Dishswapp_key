@@ -9,8 +9,10 @@
 // aren't tokens there yet (teal-dark, oat) are defined locally below.
 
 import Layout from '../layouts/Layout.astro';
+import MobileLayout from '../layouts/MobileLayout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import MobileAbout from './mobile/about.astro';
 
 const sections = [
   {
@@ -28,65 +30,90 @@ const sections = [
 ];
 ---
 
-<Layout
-  title="About DishSwapp | Cook together"
-  description="DishSwapp is a community where food lovers share recipes, improve each other's dishes and post pictures of their attempts. Cooking is better together."
->
-  <Navbar />
+<div class="desktop">
+  <Layout
+    title="About DishSwapp | Cook together"
+    description="DishSwapp is a community where food lovers share recipes, improve each other's dishes and post pictures of their attempts. Cooking is better together."
+  >
+    <Navbar />
 
-  <main class="about">
-    <!-- ============ Hero ============ -->
-    <section class="about-hero">
-      <div class="about-hero__circle" aria-hidden="true"></div>
+    <main class="about">
+      <!-- ============ Hero ============ -->
+      <section class="about-hero">
+        <div class="about-hero__circle" aria-hidden="true"></div>
 
-      <div class="ds-container about-hero__inner">
-        <p class="about-hero__eyebrow">About DishSwapp</p>
-        <h1>Cook together.</h1>
-      </div>
-    </section>
-
-    <!-- ============ Statement + lead ============ -->
-    <section class="ds-container about-intro">
-      <p class="about-statement">
-        We believe that food is more than just sustenance; it’s an experience
-        that brings people together.
-      </p>
-      <p class="about-lead">
-        That’s why we created DishSwapp — a platform where food lovers can come
-        together, share their recipes, and try out new ones.
-      </p>
-    </section>
-
-    <!-- ============ Themed rows ============ -->
-    <section class="ds-container about-rows">
-      {sections.map((section) => (
-        <div class="about-row">
-          <h2>{section.heading}</h2>
-          <p>{section.body}</p>
+        <div class="ds-container about-hero__inner">
+          <p class="about-hero__eyebrow">About DishSwapp</p>
+          <h1>Cook together.</h1>
         </div>
-      ))}
-    </section>
+      </section>
 
-    <!-- ============ Closing call to action ============ -->
-    <section class="ds-container">
-      <div class="about-cta">
-        <div class="about-cta__text">
-          <h2>Let’s cook something good together.</h2>
-          <p>Browse what the community has shared, or add a recipe of your own.</p>
+      <!-- ============ Statement + lead ============ -->
+      <section class="ds-container about-intro">
+        <p class="about-statement">
+          We believe that food is more than just sustenance; it’s an experience
+          that brings people together.
+        </p>
+        <p class="about-lead">
+          That’s why we created DishSwapp — a platform where food lovers can come
+          together, share their recipes, and try out new ones.
+        </p>
+      </section>
+
+      <!-- ============ Themed rows ============ -->
+      <section class="ds-container about-rows">
+        {sections.map((section) => (
+          <div class="about-row">
+            <h2>{section.heading}</h2>
+            <p>{section.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <!-- ============ Closing call to action ============ -->
+      <section class="ds-container">
+        <div class="about-cta">
+          <div class="about-cta__text">
+            <h2>Let’s cook something good together.</h2>
+            <p>Browse what the community has shared, or add a recipe of your own.</p>
+          </div>
+
+          <div class="about-cta__actions">
+            <a href="/recipes" class="ds-button-primary">Start exploring</a>
+            <a href="/submit-recipe" class="about-btn-outline">Share a recipe</a>
+          </div>
         </div>
+      </section>
+    </main>
 
-        <div class="about-cta__actions">
-          <a href="/recipes" class="ds-button-primary">Start exploring</a>
-          <a href="/submit-recipe" class="about-btn-outline">Share a recipe</a>
-        </div>
-      </div>
-    </section>
-  </main>
+    <Footer />
+  </Layout>
+</div>
 
-  <Footer />
-</Layout>
+<div class="mobile">
+  <MobileLayout
+    title="About DishSwapp | Cook together"
+    description="DishSwapp is a community where food lovers share recipes, improve each other's dishes and post pictures of their attempts. Cooking is better together."
+  >
+    <MobileAbout />
+  </MobileLayout>
+</div>
 
 <style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+
   .about {
     --about-teal-dark: #2a535c;
     --about-teal-tint: #e5edef;

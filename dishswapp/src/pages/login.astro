@@ -1,10 +1,13 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import MobileLayout from "../layouts/MobileLayout.astro";
 import Navbar from "../components/Navbar.astro";
+import MobileLogin from './mobile/login.astro';
 import { SignIn } from '@clerk/astro/components'
 
 ---
 
+<div class="desktop">
 <Layout
   title="Log in or sign up | DishSwapp"
   description="Log in to DishSwapp to share your recipes and manage your dashboard."
@@ -20,3 +23,29 @@ import { SignIn } from '@clerk/astro/components'
 
 
 </Layout>
+</div>
+
+<div class="mobile">
+  <MobileLayout
+    title="Log in or sign up | DishSwapp"
+    description="Log in to DishSwapp to share your recipes and manage your cookbook."
+  >
+    <MobileLogin />
+  </MobileLayout>
+</div>
+
+<style>
+  .mobile {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .desktop {
+      display: none;
+    }
+
+    .mobile {
+      display: block;
+    }
+  }
+</style>
