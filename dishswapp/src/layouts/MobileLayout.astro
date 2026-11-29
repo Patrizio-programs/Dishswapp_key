@@ -4,7 +4,7 @@ import '../styles/app.css';
 import Analytics from '@vercel/analytics/astro';
 import MobileNav from '../components/mobile/MobileNav.astro';
 
-const SITE = "https://dishswapp.pgmja.com";
+const SITE = Astro.site?.origin ?? 'https://dishswapp.pgmja.com';
 
 interface Props {
   title: string;
@@ -146,9 +146,5 @@ const canonicalUrl = `${SITE}${desktopPath}`;
       padding-top: calc(42px + env(safe-area-inset-top, 0px));
     }
 
-    /* Keep the sticky flow bar below the fixed top nav on flow pages */
-    :global(.app-flow-bar) {
-      top: calc(42px + env(safe-area-inset-top, 0px));
-    }
   }
 </style>

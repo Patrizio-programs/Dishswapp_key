@@ -81,20 +81,6 @@ html.app-mode body:has(.app-header, .custom-navbar:not(.d-none)) {
   padding-top: calc(var(--app-header-h) + env(safe-area-inset-top, 0px));
 }
 
-html.app-mode .app-flow-bar {
-  display: flex !important;
-  align-items: center;
-  gap: 12px;
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 1060;
-  min-height: var(--app-header-h);
-  padding: 0 16px;
-  background: var(--ds-white);
-  border-bottom: 1px solid var(--ds-border);
-  color: var(--ds-dark);
-}
-
 html.app-mode .mobile-top-nav {
   display: flex;
   align-items: center;
@@ -195,7 +181,6 @@ html.app-mode .site-footer {
 
 
 html.app-mode .app-header,
-html.app-mode .app-flow-bar,
 html.app-mode .mobile-tab-bar {
   transition:
     background-color var(--app-motion) ease,
@@ -204,7 +189,6 @@ html.app-mode .mobile-tab-bar {
 
 @media (prefers-reduced-motion: reduce) {
   html.app-mode .app-header,
-  html.app-mode .app-flow-bar,
   html.app-mode .mobile-tab-bar {
     transition: none;
   }

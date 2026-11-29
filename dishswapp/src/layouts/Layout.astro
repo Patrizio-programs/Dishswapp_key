@@ -3,17 +3,18 @@ import '../styles.css';
 import '../styles/app.css';
 import Analytics from '@vercel/analytics/astro';
 import MobileNav from '../components/mobile/MobileNav.astro';
-const SITE = "https://dishswapp.pgmja.com";
+const SITE = Astro.site?.origin ?? 'https://dishswapp.pgmja.com';
 
 interface Props {
   title: string;
-  description: string;
+  description?: string;
   ogImage?: string; // absolute URL OR path; if omitted → default
   /** Keep private pages (login, dashboard, cookbook…) and empty listings out of the index. */
   noindex?: boolean;
 }
 
 const { title, description, ogImage, noindex = false } = Astro.props;
+const pageDescription = description?.trim() || 'Discover, share, and cook community recipes with DishSwapp.';
 
 const rawImage = ogImage ?? "/img/og-default.png";
 const ogImageUrl = rawImage.startsWith("http")
@@ -45,7 +46,7 @@ const canonicalUrl = `${SITE}${canonicalPath}`;
     <meta name="apple-mobile-web-app-title" content="DishSwapp" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonicalUrl} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <Analytics />
@@ -75,17 +76,21 @@ const canonicalUrl = `${SITE}${canonicalPath}`;
     />
 
      <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+     <meta property="og:description" content={pageDescription} />
     <meta property="og:image" content={ogImageUrl} />
+     <meta property="og:image:alt" content={title} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:type" content="website" />
+     <meta property="og:site_name" content="DishSwapp" />
+     <meta property="og:locale" content="en_US" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={ogImageUrl} />
+     <meta name="twitter:image:alt" content={title} />
   </head>
 
   <body>

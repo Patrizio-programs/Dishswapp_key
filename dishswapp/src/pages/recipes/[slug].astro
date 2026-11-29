@@ -111,10 +111,10 @@ const recipeJsonLd = recipe
   title={recipe ? `${title} | DishSwapp` : 'Recipe Not Found | DishSwapp'}
   description={metaDescription}
   ogImage={image}
+  noindex={!recipe}
 >
   {recipeJsonLd && <script type="application/ld+json" set:html={JSON.stringify(recipeJsonLd)} />}
   <Navbar />
-  <div class="app-flow-bar-placeholder"></div>
 
   <main>
     {recipe ? (

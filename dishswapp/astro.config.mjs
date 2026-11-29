@@ -9,6 +9,7 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://dishswapp.pgmja.com',
   output: 'server',
   adapter: vercel(),
   integrations: [react(), clerk(), markdoc(), keystatic()],

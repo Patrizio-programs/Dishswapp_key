@@ -9,7 +9,7 @@
 //   • Splits them into:
 //       - LIVE   → rendered as cards (reusing the shared RecipeCard.astro)
 //       - PENDING → shown as a count only.
-//   • Two CTAs: "Add a new recipe" and "Browse all recipes".
+//   • Two CTAs: "Add a new recipe" and "Browse recipes".
 //
 // Rows are mapped into the same { id, data } shape the old content collection
 // produced, so RecipeCard.astro and the template below stay unchanged.
@@ -140,7 +140,7 @@ const displayName =
             </a>
             <a class="dash-btn dash-btn--outline" href="/recipes">
               <i class="bi bi-search"></i>
-              Browse all recipes
+              Browse recipes
             </a>
           </div>
         </div>

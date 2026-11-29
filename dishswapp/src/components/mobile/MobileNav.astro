@@ -24,7 +24,6 @@ const isTopLevel = !path.startsWith('/recipes') && !path.startsWith('/submit-rec
 // isLogin must be declared before showMobileTabBar to avoid temporal dead zone
 const isLogin = path === '/login' || path.startsWith('/login/');
 const showMobileTabBar = !isLogin;
-const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') || path.startsWith('/edit') || path.startsWith('/dashboard/edit') || path.startsWith('/login');
 ---
 
 <!-- App header: shown only on top-level routes in app mode -->
@@ -42,14 +41,6 @@ const isFlow = path.startsWith('/recipes') || path.startsWith('/submit-recipe') 
     </Show>
   </div>
 </header>
-)}
-
-<!-- App flow bar: shown only on flow routes in app mode, not on login -->
-{isFlow && !isLogin && (
-<div class="app-flow-bar d-lg-none" aria-label="App flow-bar">
-  <a href="javascript:history.back()" class="app-back-btn"><i class="bi bi-arrow-left"></i></a>
-  <span class="app-flow-title">Back</span>
-</div>
 )}
 
 <!-- Mobile top navbar: shown on all mobile view pages -->

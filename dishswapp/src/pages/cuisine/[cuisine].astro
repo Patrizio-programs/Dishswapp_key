@@ -53,8 +53,7 @@ const makePageHref = (page: number) => {
       ? `Cook ${filteredRecipes.length} ${cuisineName} recipe${filteredRecipes.length === 1 ? '' : 's'} shared by the DishSwapp community, including ${filteredRecipes.slice(0, 3).map((r) => r.title).join(', ')}.`
       : `Explore ${cuisineName} recipes from the DishSwapp community.`
   }
-  image={filteredRecipes.find((r) => r.image_url)?.image_url ?? undefined}
-  imageAlt={`${cuisineName} recipes on DishSwapp`}
+  ogImage={filteredRecipes.find((r) => r.image_url)?.image_url ?? undefined}
   noindex={filteredRecipes.length === 0}
 >
   <Navbar />
@@ -96,7 +95,7 @@ const makePageHref = (page: number) => {
           <h3>No {cuisineName} recipes yet</h3>
           <p>Check back soon for new recipes!</p>
           <a href="/recipes/" class="browse-link">
-            Browse all recipes
+            Browse recipes
           </a>
         </div>
       )}

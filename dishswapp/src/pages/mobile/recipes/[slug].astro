@@ -106,7 +106,6 @@ const recipeJsonLd = recipe
   ogImage={image}
 >
   {recipeJsonLd && <script type="application/ld+json" set:html={JSON.stringify(recipeJsonLd)} />}
-  <div class="app-flow-bar-placeholder"></div>
 
   <main>
     {recipe ? (

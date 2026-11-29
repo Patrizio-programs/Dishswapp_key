@@ -214,6 +214,17 @@ textarea {
   display: none;
 }
 
+@media (min-width: 992px) {
+  .custom-navbar .navbar-nav {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: 0 !important;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 991.98px) {
   .custom-navbar {
     padding-block: 0.5rem !important;
@@ -326,34 +337,3 @@ html.app-mode .btn:active {
   background-color: var(--ds-oat);
 }
 
-@media (max-width: 991.98px) {
-  .app-flow-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    position: sticky;
-    top: 0;
-    z-index: 1060;
-    min-height: 42px;
-    padding: 0 16px;
-    background: var(--ds-white);
-    border-bottom: 1px solid var(--ds-border);
-  }
-
-  .app-back-btn {
-    display: grid;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    color: var(--ds-dark);
-    font-size: 1.25rem;
-    text-decoration: none;
-  }
-
-  .app-flow-title {
-    color: var(--ds-dark);
-    font-family: var(--ds-heading-font);
-    font-size: 1rem;
-    font-weight: 700;
-  }
-}

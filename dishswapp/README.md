@@ -228,7 +228,7 @@ The project is set up for [Vercel](https://vercel.com):
 2. Add the environment variables from step 2 under **Project Settings → Environment Variables**. Set `CLERK_ADMIN_USER_IDS` to the Clerk user ID(s) of the people who should manage recipes.
 3. Deploy.
 
-Once you have a domain, add `site: 'https://your-domain.com'` to `astro.config.mjs` so canonical and share-card URLs use it.
+The production URL is configured in `astro.config.mjs` and is used for canonical links, share cards, and the sitemap. `robots.txt` is served from `public/robots.txt`; the dynamic sitemap at `/sitemap.xml` includes live recipes, recipe categories, and published posts.
 
 ## Contributing
 
@@ -243,7 +243,6 @@ Ideas that would help:
 - An admin screen for approving pending recipes
 - Comments and "show us your attempt" photo uploads on recipes
 - Editing a recipe after it has been submitted
-- A sitemap and `robots.txt`
 - Cuisine photos for the home page cards
 
 Found a bug or have an idea? [Open an issue](https://github.com/Patrizio-programs/Dishswapp_key/issues).
