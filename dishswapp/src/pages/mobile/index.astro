@@ -11,4 +11,45 @@ import MobileRecipeOfTheMonth from '../../components/mobile/MobileRecipeOfTheMon
   <MobileHero />
   <MobileCuisineCard />
   <MobileRecipeOfTheMonth />
+  <footer class="mobile-home-footer" aria-label="More from DishSwapp">
+    <nav aria-label="About DishSwapp">
+      <a href="/mobile/about/">About</a>
+      <a href="/mobile/donate/">Donate</a>
+    </nav>
+  </footer>
 </MobileLayout>
+
+<style>
+  .mobile-home-footer {
+    padding: 16px;
+    background: var(--ds-teal-dark);
+  }
+
+  .mobile-home-footer nav {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .mobile-home-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ds-white);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-home-footer a:hover,
+  .mobile-home-footer a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (min-width: 992px) {
+    .mobile-home-footer {
+      display: none;
+    }
+  }
+</style>

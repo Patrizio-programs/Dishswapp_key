@@ -34,7 +34,9 @@ const showMobileTabBar = !isLogin;
   </a>
   <div class="app-account">
     <Show when="signed-out">
-      <a href={link('/login')} class="btn btn-auth rounded-pill px-3 py-1">Login</a>
+      <a href={link('/login')} class="mobile-login-target">
+        <span class="btn btn-auth rounded-pill px-2 py-0">Login</span>
+      </a>
     </Show>
     <Show when="signed-in">
       <UserButton />
@@ -52,9 +54,14 @@ const showMobileTabBar = !isLogin;
     </a>
   </div>
   <div class="mobile-nav-actions">
-    <button type="button" class="mobile-nav-plus-btn" aria-label="Add">
-      <i class="bi bi-plus" aria-hidden="true"></i>
-    </button>
+    <Show when="signed-out">
+      <a href={link('/login')} class="mobile-login-target">
+        <span class="btn btn-auth rounded-pill px-2 py-0">Login</span>
+      </a>
+    </Show>
+    <Show when="signed-in">
+      <UserButton />
+    </Show>
   </div>
 </header>
 )}
@@ -68,14 +75,14 @@ const showMobileTabBar = !isLogin;
   <a href={link('/recipes/')} aria-current={searchIsCurrent ? 'page' : undefined}>
     <i class="bi bi-search" aria-hidden="true"></i><span>Search</span>
   </a>
-  <a href={link('/submit-recipe')} aria-current={current('/submit-recipe')}>
-    <i class="bi bi-plus-circle" aria-hidden="true"></i><span>Submit</span>
+  <a href={link('/submit-recipe')} aria-current={current('/submit-recipe')} class="nav-submit">
+    <i class="bi bi-plus" aria-hidden="true"></i><span>Add Recipe</span>
   </a>
   <a href={link('/cookbook')} aria-current={current('/cookbook')}>
-    <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Cookbook</span>
+    <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Swapps</span>
   </a>
   <a href={link('/dashboard')} aria-current={current('/dashboard')}>
-    <i class="bi bi-person" aria-hidden="true"></i><span>Profile</span>
+    <i class="bi bi-person" aria-hidden="true"></i><span>Dashboard</span>
   </a>
 </nav>
 )}

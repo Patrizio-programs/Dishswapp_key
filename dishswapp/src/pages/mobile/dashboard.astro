@@ -3,6 +3,8 @@ import MobileLayout from '../../layouts/MobileLayout.astro';
 import MobileRecipeCard from '../../components/mobile/MobileRecipeCard.astro';
 import { supabase, type Recipe } from '../../lib/supabase';
 
+const { pageTitle } = Astro.props;
+
 // Mobile version of the dashboard. Same queries as the desktop page (own
 // recipes split into live / pending + saved recipes) on the mobile layout:
 // compact stat cards and single-column MobileRecipeCard lists with edit /
@@ -66,6 +68,7 @@ const displayName =
 <MobileLayout
   title="Dashboard | DishSwapp"
   description="Your personal DishSwapp kitchen."
+  pageTitle="Dashboard"
 >
   <main class="mobile-dashboard">
     <!-- ===================== Header ===================== -->

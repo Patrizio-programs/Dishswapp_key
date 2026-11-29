@@ -23,22 +23,12 @@ const sections = [
   description="DishSwapp is a community where food lovers share recipes, improve each other's dishes and post pictures of their attempts. Cooking is better together."
 >
   <main class="about">
-    <!-- ============ Hero ============ -->
-    <section class="about-hero">
-      <div class="about-hero__circle" aria-hidden="true"></div>
-
-      <div class="ds-container about-hero__inner">
-        <p class="about-hero__eyebrow">About DishSwapp</p>
-        <h1>Cook together.</h1>
-      </div>
-    </section>
-
     <!-- ============ Statement + lead ============ -->
     <section class="ds-container about-intro">
-      <p class="about-statement">
+      <h1 class="about-statement">
         We believe that food is more than just sustenance; it's an experience
         that brings people together.
-      </p>
+      </h1>
       <p class="about-lead">
         That's why we created DishSwapp — a platform where food lovers can come
         together, share their recipes, and try out new ones.
@@ -78,49 +68,6 @@ const sections = [
     --about-teal-tint: #e5edef;
     --about-oat: #efe5d4;
     --about-ink: #2c2a28;
-  }
-
-  /* ---------- Hero ---------- */
-  .about-hero {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--about-teal-dark);
-    padding-block: 88px 96px;
-  }
-
-  .about-hero__circle {
-    position: absolute;
-    top: 50%;
-    right: -90px;
-    width: clamp(220px, 34vw, 440px);
-    aspect-ratio: 1;
-    transform: translateY(-50%);
-    border-radius: 50%;
-    background-color: var(--ds-pink);
-  }
-
-  .about-hero__inner {
-    position: relative; /* keeps the text above the circle */
-  }
-
-  .about-hero__eyebrow {
-    margin: 0 0 18px;
-    font-family: var(--ds-mono-font);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--about-teal-tint);
-  }
-
-  .about-hero h1 {
-    margin: 0;
-    max-width: 8ch;
-    font-family: var(--ds-heading-font);
-    font-size: clamp(3.25rem, 9vw, 6rem);
-    font-style: italic;
-    font-weight: 600;
-    line-height: 1.02;
-    color: #fff;
   }
 
   /* ---------- Statement + lead ---------- */
@@ -234,17 +181,6 @@ const sections = [
 
   /* ---------- Responsive ---------- */
   @media (max-width: 768px) {
-    .about-hero {
-      padding-block: 120px 56px; /* leaves room for the circle above the text */
-    }
-
-    .about-hero__circle {
-      top: -70px;
-      right: -70px;
-      width: 220px;
-      transform: none;
-    }
-
     .about-intro {
       padding-top: 56px;
       padding-bottom: 40px;

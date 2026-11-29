@@ -1,5 +1,5 @@
 html.app-mode {
-  --app-header-h: 42px;
+  --app-header-h: 48px;
   --app-tabbar-h: 52px;
   --app-motion: 200ms;
   --app-bar-blur: rgba(251, 247, 241, 0.98);
@@ -68,13 +68,34 @@ html.app-mode .app-account {
   align-items: center;
 }
 
+html.app-mode .app-header .mobile-login-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: inherit;
+  text-decoration: none;
+}
+
 html.app-mode .app-header .btn-auth {
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 27px;
   background: var(--ds-pink);
   color: var(--ds-dark);
   border: 0;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
+}
+
+html.app-mode .app-header .cl-userButtonTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
 }
 
 html.app-mode body:has(.app-header, .custom-navbar:not(.d-none)) {
@@ -111,29 +132,6 @@ html.app-mode .mobile-top-nav .mobile-nav-actions {
   align-items: center;
 }
 
-html.app-mode .mobile-top-nav .mobile-nav-plus-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 8px;
-  color: var(--ds-white);
-  font-size: 1.5rem;
-  cursor: default;
-  transition: background-color var(--app-motion) ease;
-}
-
-html.app-mode .mobile-top-nav .mobile-nav-plus-btn:hover {
-  background: var(--ds-teal-light);
-}
-
-html.app-mode .mobile-top-nav .mobile-nav-plus-btn i {
-  font-size: 1.5rem;
-}
-
 html.app-mode .mobile-tab-bar {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -157,6 +155,16 @@ html.app-mode .mobile-tab-bar a[aria-current='page'] {
   color: var(--ds-teal);
 }
 
+/* Keep the "Add Recipe" tab a consistent color, independent of active state */
+html.app-mode .mobile-tab-bar a.nav-submit {
+  color: var(--ds-muted) !important;
+}
+
+/* Ensure the icon inside the Add Recipe tab stays muted too */
+html.app-mode .mobile-tab-bar a.nav-submit i {
+  color: var(--ds-muted) !important;
+}
+
 html.app-mode body:has(.mobile-tab-bar) {
   padding-bottom: calc(var(--app-tabbar-h) + env(safe-area-inset-bottom, 0px));
 }
@@ -172,8 +180,13 @@ html.app-mode .site-footer {
   display: none !important;
 }
 
+@media (max-width: 991.98px) {
+  .custom-navbar {
+    display: none !important;
+  }
+}
+
 @media (max-width: 768px) {
-  .custom-navbar,
   .site-footer {
     display: none !important;
   }

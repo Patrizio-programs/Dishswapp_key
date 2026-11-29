@@ -10,9 +10,11 @@ interface Props {
   title: string;
   description: string;
   ogImage?: string; // absolute URL OR path; if omitted → default
+  pageTitle?: string; // optional page title for the top bar
+  showHeader?: boolean; // optional toggle for the top header bar
 }
 
-const { title, description, ogImage } = Astro.props;
+const { title, description, ogImage, pageTitle, showHeader = true } = Astro.props;
 
 const rawImage = ogImage ?? "/img/og-default.png";
 const ogImageUrl = rawImage.startsWith("http")
@@ -92,6 +94,29 @@ const canonicalUrl = `${SITE}${desktopPath}`;
 
   <body>
     <MobileNav />
+
+    {/* Optional top header: page title + back button */}
+    {showHeader && pageTitle && (
+      <header class="page-header d-lg-none" aria-label="Page header">
+        <div class="container-fluid">
+          <div class="row">
+            <div class="col-12 col-md-3">
+              <button
+                class="btn btn-link p-0 back-button"
+                aria-label="Back"
+                onclick="window.history.back()"
+              >
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="col-12 col-md-6">
+              <h1 class="page-header__title m-0">{pageTitle}</h1>
+            </div>
+          </div>
+        </div>
+      </header>
+    )}
+
     <slot />
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
@@ -114,7 +139,7 @@ const canonicalUrl = `${SITE}${desktopPath}`;
       position: fixed;
       inset: 0 0 auto 0;
       z-index: 1060;
-      height: calc(42px + env(safe-area-inset-top, 0px));
+      height: calc(48px + env(safe-area-inset-top, 0px));
       padding: env(safe-area-inset-top, 0px) 16px 0;
       background-color: var(--ds-teal);
       color: var(--ds-white);
@@ -126,29 +151,99 @@ const canonicalUrl = `${SITE}${desktopPath}`;
       align-items: center;
     }
 
+    :global(.mobile-top-nav .mobile-login-target) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      color: inherit;
+      text-decoration: none;
+    }
+
     :global(.mobile-top-nav .mobile-nav-logo img) {
       display: block;
       width: 120px;
       height: auto;
     }
 
-    :global(.mobile-top-nav .mobile-nav-plus-btn) {
+    :global(.mobile-top-nav .btn-auth) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
-      color: var(--ds-white);
-      font-size: 1.5rem;
-      cursor: default;
+      min-height: 27px;
+      background: var(--ds-pink);
+      color: var(--ds-dark);
+      border: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    :global(.mobile-top-nav .cl-userButtonTrigger) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+    }
+
+    :global(.mobile-top-nav .btn-auth:hover) {
+      background: var(--ds-pink-soft);
+      color: var(--ds-dark);
     }
 
     :global(body:has(.mobile-top-nav)) {
-      padding-top: calc(42px + env(safe-area-inset-top, 0px));
+      padding-top: calc(48px + env(safe-area-inset-top, 0px));
     }
 
+  }
+
+  /* ---------- Page Header (inner pages) ---------- */
+  @media (max-width: 991.98px) {
+    :global(.page-header) {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1050;
+      background-color: var(--ds-teal);
+      color: var(--ds-white);
+      padding: env(safe-area-inset-top, 0px) 16px 0;
+    }
+
+    :global(.page-header .container-fluid) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    :global(.page-header .back-button) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      color: var(--ds-white);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    :global(.page-header .back-button i) {
+      font-size: 1.2rem;
+    }
+
+    :global(.page-header .page-header__title) {
+      margin: 0;
+      font-family: var(--ds-heading-font);
+      font-size: 1.25rem;
+      font-weight: 600;
+      flex: 1;
+      text-align: center;
+    }
   }
 </style>
