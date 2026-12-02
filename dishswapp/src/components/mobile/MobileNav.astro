@@ -21,9 +21,6 @@ const searchIsCurrent = path === '/recipes' || path.startsWith('/recipes/');
 // Route classification: top-level routes don't start with /recipes, /submit-recipe, /edit, /dashboard/edit, /login
 const isTopLevel = !path.startsWith('/recipes') && !path.startsWith('/submit-recipe') && !path.startsWith('/edit') && !path.startsWith('/dashboard/edit') && !path.startsWith('/login') && path !== '/';
 
-// isLogin must be declared before showMobileTabBar to avoid temporal dead zone
-const isLogin = path === '/login' || path.startsWith('/login/');
-const showMobileTabBar = !isLogin;
 ---
 
 <!-- App header: shown only on top-level routes in app mode -->
@@ -46,7 +43,6 @@ const showMobileTabBar = !isLogin;
 )}
 
 <!-- Mobile top navbar: shown on all mobile view pages -->
-{showMobileTabBar && (
 <header class="mobile-top-nav d-lg-none" aria-label="Mobile top navigation">
   <div class="mobile-nav-logo">
     <a href={link('/')}>
@@ -64,10 +60,8 @@ const showMobileTabBar = !isLogin;
     </Show>
   </div>
 </header>
-)}
 
-<!-- Mobile tab bar: shown on all top-level routes including home -->
-{showMobileTabBar && (
+<!-- Mobile tab bar: shown across mobile pages, including login -->
 <nav class="mobile-tab-bar d-lg-none" aria-label="Main mobile navigation">
   <a href={link('/')} aria-current={current('/')}>
     <i class="bi bi-house" aria-hidden="true"></i><span>Home</span>
@@ -85,4 +79,3 @@ const showMobileTabBar = !isLogin;
     <i class="bi bi-person" aria-hidden="true"></i><span>Dashboard</span>
   </a>
 </nav>
-)}

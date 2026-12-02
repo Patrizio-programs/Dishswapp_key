@@ -554,4 +554,42 @@ const recipeJsonLd = recipe
     border-radius: var(--ds-radius-sm);
     text-decoration: none;
   }
+
+  .recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 20px;
+    border: 1px solid var(--ds-teal);
+    border-radius: var(--ds-radius-sm);
+    background: var(--ds-teal);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .action-button:hover {
+    background: var(--ds-spice);
+    border-color: var(--ds-spice);
+  }
+
+  .share-status {
+    margin-top: 8px;
+    color: var(--ds-teal);
+    font-size: 0.85rem;
+  }
+
+  .save-recipe-form { margin-top: 14px; }
+  .save-recipe-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 10px 18px; border: 1px solid var(--ds-teal); border-radius: var(--ds-radius-sm); background: white; color: var(--ds-teal); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .save-recipe-button:hover, .save-recipe-button.is-saved { background: var(--ds-teal); color: white; }
+  .saved-feedback { margin: 8px 0 0; color: #276243; font-size: .9rem; }
 </style>
