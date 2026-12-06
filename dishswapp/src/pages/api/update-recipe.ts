@@ -57,7 +57,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       const value = String(form.get(name) ?? '').trim();
       if (!value) return null;
       const parsed = Number(value);
-      if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 10000) throw new Error(`Invalid ${name}.`);
+      if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 10000) throw new Error(`Invalid ${name}.`);
       return parsed;
     };
 

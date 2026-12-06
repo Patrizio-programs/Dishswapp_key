@@ -58,8 +58,8 @@ const recipe = data as Recipe;
         <section class="form-section">
           <h2>Additional information</h2>
           <div class="form-row three-columns">
-            <label>Prep time (minutes)<input type="number" name="prepTime" min="1" max="10000" value={recipe.prep_time ?? ''} /></label>
-            <label>Cook time (minutes)<input type="number" name="cookTime" min="1" max="10000" value={recipe.cook_time ?? ''} /></label>
+            <label>Prep time (minutes)<input type="number" name="prepTime" min="0" max="10000" value={recipe.prep_time ?? ''} /></label>
+            <label>Cook time (minutes)<input type="number" name="cookTime" min="0" max="10000" value={recipe.cook_time ?? ''} /></label>
             <label>Servings<input type="number" name="servings" min="1" max="10000" value={recipe.servings ?? ''} /></label>
           </div>
           <label>Additional notes<textarea name="notes" rows="3" maxlength="3000">{recipe.notes ?? ''}</textarea></label>

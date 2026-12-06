@@ -98,7 +98,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
       const number = Number(value);
 
-      if (!Number.isSafeInteger(number) || number < 1 || number > 10000) {
+      if (!Number.isSafeInteger(number) || number < 0 || number > 10000) {
         throw new ValidationError(`Invalid ${name} value.`);
       }
 
